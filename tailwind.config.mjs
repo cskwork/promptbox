@@ -1,12 +1,38 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}'],
-  darkMode: 'class',
+  darkMode: [
+    'variant',
+    [
+      '@media (prefers-color-scheme: dark) { html:not(:has(> head > meta[name="color-scheme"][content="light"])) & }',
+      'html:has(> head > meta[name="color-scheme"][content="dark"]) &',
+    ],
+  ],
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Geist Variable', 'Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono Variable', 'JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        sans: [
+          'Geist Variable',
+          'Geist',
+          'Pretendard Variable',
+          'Pretendard',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'Apple SD Gothic Neo',
+          'Noto Sans KR',
+          'ui-sans-serif',
+          'system-ui',
+          'sans-serif',
+        ],
+        mono: [
+          'JetBrains Mono Variable',
+          'JetBrains Mono',
+          'SF Mono',
+          'ui-monospace',
+          'SFMono-Regular',
+          'Menlo',
+          'monospace',
+        ],
       },
       colors: {
         ink: {
@@ -14,7 +40,7 @@ export default {
           100: '#eceef2',
           200: '#d5d9e0',
           300: '#b1b8c4',
-          400: '#7d869a',
+          400: '#8f99ad',
           500: '#525c70',
           600: '#3a4358',
           700: '#2a3145',

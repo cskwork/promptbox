@@ -25,7 +25,9 @@ const COLLECTIONS: CategoryKey[] = [...CATEGORY_ORDER];
 const lists = await Promise.all(COLLECTIONS.map((c) => getCollection(c, (e: any) => !e.data.hidden)));
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const ogImage = Astro.site ? new URL(`${base}/og.png`, Astro.site).href : `${base}/og.png`;
+const safeBase = /^(\/[A-Za-z0-9._-]+)*$/.test(base) ? base : '';
+const ogImage = Astro.site ? new URL(`${safeBase}/og.png`, Astro.site).href : `${safeBase}/og.png`;
+const fontFaceCss = `@font-face{font-family:'Geist Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${safeBase}/fonts/geist-variable-latin.woff2) format('woff2-variations')}@font-face{font-family:'JetBrains Mono Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${safeBase}/fonts/jetbrains-mono-variable-latin.woff2) format('woff2-variations')}`;
 const items = lists.flatMap((entries, idx) => {
   const category = COLLECTIONS[idx];
   return entries.map((entry: any) => ({
@@ -34,7 +36,7 @@ const items = lists.flatMap((entries, idx) => {
     titleEn: entry.data.title_en,
     category,
     order: entry.data.order ?? 100,
-    href: `${base}/${category}/${entry.slug}/`,
+    href: `${safeBase}/${category}/${entry.slug}/`,
     keywords: [entry.data.title, entry.data.title_en, entry.data.summary, entry.data.summary_en, ...(entry.data.tags ?? [])]
       .filter(Boolean)
       .join(' ')
@@ -46,7 +48,6 @@ const items = lists.flatMap((entries, idx) => {
 <!doctype html>
 <html
   lang="en"
-  class="scroll-smooth"
   data-title-en={title}
   data-title-ko={titleKo}
   data-description-en={description}
@@ -55,12 +56,34 @@ const items = lists.flatMap((entries, idx) => {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // Minimal FOUC prevention: sync stored color-scheme override into <meta> and saved language before first paint.
+      (function () {
+        const root = document.documentElement;
+        root.classList.add('js');
+        let language = null;
+        let scheme = null;
+        try {
+          language = localStorage.getItem('pc-language');
+          scheme = localStorage.getItem('color-scheme') || localStorage.getItem('pc-theme');
+        } catch { /* Preferences are optional when storage is unavailable. */ }
+        if (language === 'ko') root.lang = 'ko';
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta && (scheme === 'light' || scheme === 'dark')) {
+          meta.setAttribute('content', scheme);
+        }
+      })();
+    </script>
+    {/* TODO(security): GitHub Pages static hosting does not support custom HTTP response headers
+        (CSP, X-Frame-Options, HSTS, Permissions-Policy). Configure those headers at the CDN/edge if migrated. */}
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="description" content={description} />
     {/* Brand favicon set: the header `>_` glyph on ink-950, emerald stroke.
         SVG first (modern), ICO fallback (16/32/48), full-bleed PNG for iOS. */}
-    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
-    <link rel="icon" href={`${base}/favicon.ico`} sizes="32x32" />
-    <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+    <link rel="icon" href={`${safeBase}/favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${safeBase}/favicon.ico`} sizes="32x32" />
+    <link rel="apple-touch-icon" href={`${safeBase}/apple-touch-icon.png`} />
     <meta name="theme-color" content="#f7f9f8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#070912" media="(prefers-color-scheme: dark)" />
     <title>{title}</title>
@@ -77,36 +100,18 @@ const items = lists.flatMap((entries, idx) => {
     <meta name="twitter:image" content={ogImage} />
     {/* Self-hosted variable fonts (latin subset): no third-party render-blocking
         request, no external origin handshakes. Preload + swap so text paints fast. */}
-    <link rel="preload" href={`${base}/fonts/geist-variable-latin.woff2`} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={`${base}/fonts/jetbrains-mono-variable-latin.woff2`} as="font" type="font/woff2" crossorigin />
-    <style is:inline set:html={`
-      @font-face{font-family:'Geist Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${base}/fonts/geist-variable-latin.woff2) format('woff2-variations')}
-      @font-face{font-family:'JetBrains Mono Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${base}/fonts/jetbrains-mono-variable-latin.woff2) format('woff2-variations')}
-    `}></style>
-    <script is:inline>
-      // Mark JS available and apply saved preferences before paint.
-      (function () {
-        const root = document.documentElement;
-        root.classList.add('js');
-        let language, saved;
-        try {
-          language = localStorage.getItem('pc-language');
-          saved = localStorage.getItem('pc-theme');
-        } catch { /* Preferences are optional when storage is unavailable. */ }
-        if (language === 'ko') root.lang = 'ko';
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (saved === 'dark' || (!saved && prefersDark)) root.classList.add('dark');
-      })();
-    </script>
+    <link rel="preload" href={`${safeBase}/fonts/geist-variable-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${safeBase}/fonts/jetbrains-mono-variable-latin.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontFaceCss}></style>
   </head>
-  <body class="min-h-screen">
-    <a href="#main" class="skip-link btn btn-primary px-4 py-2 text-sm">
+  <body class="min-h-[100dvh]">
+    <a href="#main" class="skip-link btn btn-primary px-4 py-2 text-base">
       <span data-lang="en">Skip to content</span><span data-lang="ko">본문으로 건너뛰기</span>
     </a>
     <Header />
-    <div class="mx-auto flex max-w-8xl flex-col lg:flex-row">
+    <div class="site-shell">
       <Sidebar items={items} currentHref={currentHref} />
-      <main id="main" tabindex="-1" class="min-w-0 flex-1 px-4 py-6 focus:outline-none sm:px-6 lg:px-8">
+      <main id="main" tabindex="-1" class="site-main">
         <slot />
       </main>
     </div>
@@ -115,44 +120,105 @@ const items = lists.flatMap((entries, idx) => {
 
     <script>
       const copyTimers = new WeakMap<HTMLButtonElement, number>();
-      const copyLabels = new WeakMap<HTMLButtonElement, string>();
-      // Copy-to-clipboard for any [data-target] button with class "pc-copy"
-      document.addEventListener('click', async (e) => {
-        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.pc-copy');
-        if (!btn) return;
-        const targetSel = btn.dataset.target;
-        if (!targetSel) return;
-        const el = document.querySelector(targetSel) as HTMLElement | null;
-        if (!el) return;
-        // Read code as textContent to preserve bytes even inside closed disclosures.
-        const text = el.tagName === 'PRE' || el.tagName === 'CODE'
-          ? el.textContent || ''
-          : el.innerText || el.textContent || '';
-        if (!text.trim()) return;
-        const labelEl = btn.querySelector('.pc-copy-label');
-        const copyIco = btn.querySelector('.pc-ico-copy');
-        const checkIco = btn.querySelector('.pc-ico-check');
-        try {
-          await navigator.clipboard.writeText(text);
-          if (!copyLabels.has(btn)) copyLabels.set(btn, labelEl?.innerHTML ?? 'Copy');
-          const prev = copyLabels.get(btn)!;
-          window.clearTimeout(copyTimers.get(btn));
-          if (labelEl) labelEl.textContent = document.documentElement.lang === 'ko' ? '복사됨' : 'Copied';
-          copyIco?.classList.add('hidden');
-          checkIco?.classList.remove('hidden');
-          const status = document.getElementById('pc-copy-status');
-          if (status) status.textContent = document.documentElement.lang === 'ko' ? '클립보드에 복사했습니다' : 'Copied to clipboard';
-          copyTimers.set(btn, window.setTimeout(() => {
-            if (labelEl) labelEl.innerHTML = prev;
-            copyIco?.classList.remove('hidden');
-            checkIco?.classList.add('hidden');
-            if (status) status.textContent = '';
-          }, 1500));
-        } catch {
-          alert(document.documentElement.lang === 'ko'
-            ? '클립보드 복사에 실패했습니다. 수동으로 복사해 주세요.'
-            : 'Could not copy to the clipboard. Please copy it manually.');
+      let lastCopyAnnouncement = '';
+
+      function readCopyText(target: HTMLElement): string {
+        if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+          return target.value;
         }
+        // Read PRE/CODE or hidden payload mirrors via textContent to preserve exact bytes.
+        if (target.tagName === 'PRE' || target.tagName === 'CODE' || target.hidden) {
+          return target.textContent || '';
+        }
+        return target.innerText || target.textContent || '';
+      }
+
+      function reportCopy(button: HTMLButtonElement, ok: boolean) {
+        const siblingTip = button.nextElementSibling?.classList.contains('pc-copy-tip')
+          ? (button.nextElementSibling as HTMLElement)
+          : null;
+        const liveRegion = siblingTip ?? document.getElementById('pc-copy-status');
+        const korean = document.documentElement.lang === 'ko';
+
+        window.clearTimeout(copyTimers.get(button));
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+
+        let message = ok
+          ? (korean ? '복사됨' : 'Copied')
+          : (korean ? '복사 실패 — 직접 선택해 복사하세요' : 'Copy failed — select and copy manually');
+        // VoiceOver skips identical consecutive announcements from the same live region.
+        if (message === lastCopyAnnouncement) message += '\u00A0';
+        lastCopyAnnouncement = message;
+
+        if (liveRegion) liveRegion.textContent = '';
+        void button.offsetWidth;
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        requestAnimationFrame(() => {
+          if (liveRegion) liveRegion.textContent = message;
+        });
+
+        copyTimers.set(
+          button,
+          window.setTimeout(() => {
+            button.removeAttribute('data-copied');
+            button.removeAttribute('data-failed');
+            if (liveRegion) liveRegion.textContent = '';
+          }, ok ? 2000 : 3500),
+        );
+      }
+
+      async function performCopy(button: HTMLButtonElement, target: HTMLElement) {
+        const text = readCopyText(target);
+        if (!text.trim()) {
+          reportCopy(button, false);
+          return;
+        }
+        try {
+          if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+          await navigator.clipboard.writeText(text);
+          reportCopy(button, true);
+        } catch {
+          reportCopy(button, false);
+        }
+      }
+
+      // Native Invoker Commands (`command="--copy" commandfor="..."`) do not bubble: capture on document.
+      document.addEventListener(
+        'command',
+        (event) => {
+          const cmdEvent = event as Event & { command?: string; source?: Element | null };
+          if (cmdEvent.command !== '--copy') return;
+          const button = cmdEvent.source instanceof HTMLButtonElement ? cmdEvent.source : null;
+          const target = event.target instanceof HTMLElement ? event.target : null;
+          if (button && target) void performCopy(button, target);
+        },
+        true,
+      );
+
+      // Click fallback when Invoker Commands are unsupported, plus legacy markdown `.pc-copy[data-target]` buttons.
+      const hasCommandEvent = 'CommandEvent' in window;
+      document.addEventListener('click', (event) => {
+        if (event.defaultPrevented) return;
+        const origin = event.target instanceof Element ? event.target : null;
+        if (!origin) return;
+
+        if (!hasCommandEvent) {
+          const commandButton = origin.closest<HTMLButtonElement>('button[command="--copy"][commandfor]');
+          if (commandButton) {
+            const targetId = commandButton.getAttribute('commandfor');
+            const target = targetId ? document.getElementById(targetId) : null;
+            if (target) void performCopy(commandButton, target);
+            return;
+          }
+        }
+
+        const legacyButton = origin.closest<HTMLButtonElement>('.pc-copy[data-target]:not([commandfor])');
+        if (!legacyButton) return;
+        const targetSel = legacyButton.dataset.target;
+        if (!targetSel) return;
+        const target = document.querySelector<HTMLElement>(targetSel);
+        if (target) void performCopy(legacyButton, target);
       });
     </script>
   </body>

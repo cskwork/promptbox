@@ -147,60 +147,61 @@ const cmdUpdate = `pi update --all     # pi 본체 + 패키지 + 모델 카탈�
   descriptionKo="완전 입문자용 튜토리얼: pi 설치, pi-setup 동기화, GLM-5.3-Flash 네이티브 텍스트·이미지 입력까지."
   currentHref={currentHref}
 >
-  <nav class="mb-4 flex items-center gap-1.5 text-sm text-ink-500 dark:text-ink-400" aria-label="Breadcrumb" data-aria-en="Breadcrumb" data-aria-ko="경로">
-    <a href={base + '/'} class="hover:text-accent-700 dark:hover:text-accent-400"><span data-lang="en">Home</span><span data-lang="ko">홈</span></a>
+  <div class="reading-column">
+  <nav class="mb-3 flex flex-wrap items-center gap-1 text-sm text-ink-600 dark:text-ink-300" aria-label="Breadcrumb" data-aria-en="Breadcrumb" data-aria-ko="경로">
+    <a href={base + '/'} class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 hover:text-accent-700 dark:hover:text-accent-400"><span data-lang="en">Home</span><span data-lang="ko">홈</span></a>
     <span aria-hidden="true">›</span>
-    <span class="text-ink-700 dark:text-ink-200">Tips &amp; Tricks</span>
+    <span aria-current="page" class="px-1 font-medium text-ink-800 dark:text-ink-100">Tips &amp; Tricks</span>
   </nav>
 
   <header class="glass-panel mb-6 rounded-2xl p-5 lg:p-6">
-    <h1 class="text-2xl font-bold tracking-tight text-ink-900 dark:text-ink-50 lg:text-3xl">
+    <h1 class="text-[clamp(1.625rem,1.4rem+0.9vw,2.125rem)] font-bold leading-[1.24] tracking-[-0.025em] text-ink-900 dark:text-ink-50">
       <span data-lang="en">Tips &amp; Tricks — zero to coding agent</span>
       <span data-lang="ko">Tips &amp; Tricks — 코딩 에이전트 0에서 시작하기</span>
     </h1>
-    <p class="mt-2 text-pretty leading-relaxed text-ink-600 dark:text-ink-300">
-      <span data-lang="en">A step-by-step beginner tutorial: get a Z.ai key, install <strong class="font-semibold">pi</strong>, synchronize <code class="font-mono text-[0.85em]">cskwork/pi-setup-public</code>, and use GLM-5.3-Flash for both code and images.</span>
-      <span data-lang="ko">Z.ai 키를 준비하고 <strong class="font-semibold">pi</strong>를 설치한 뒤 <code class="font-mono text-[0.85em]">cskwork/pi-setup-public</code> 정본을 동기화해, GLM-5.3-Flash로 코드와 이미지를 함께 다루는 단계별 튜토리얼이다.</span>
+    <p class="mt-2.5 max-w-[68ch] text-pretty text-[1.0625rem] leading-[1.65] text-ink-600 dark:text-ink-300">
+      <span data-lang="en">A step-by-step beginner tutorial: get a Z.ai key, install <strong class="font-semibold">pi</strong>, synchronize <code class="font-mono text-[0.875em]">cskwork/pi-setup-public</code>, and use GLM-5.3-Flash for both code and images.</span>
+      <span data-lang="ko">Z.ai 키를 준비하고 <strong class="font-semibold">pi</strong>를 설치한 뒤 <code class="font-mono text-[0.875em]">cskwork/pi-setup-public</code> 정본을 동기화해, GLM-5.3-Flash로 코드와 이미지를 함께 다루는 단계별 튜토리얼이다.</span>
     </p>
-    <p class="mt-3 rounded-lg border border-accent-500/30 bg-accent-500/10 px-3 py-2 text-sm text-ink-700 dark:text-ink-200">
-      <span data-lang="en"><strong class="font-semibold">Default setup</strong>: <strong class="font-semibold">pi</strong> + <code class="font-mono text-[0.85em]">zai/glm-5.3-flash</code> (1M context, native text + image input, thinking <code class="font-mono text-[0.85em]">max</code>). Prefer a different harness? <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href={`${base}/tips/opencode/`}>The OpenCode 2 walkthrough is here</a>.</span>
-      <span data-lang="ko"><strong class="font-semibold">기본 구성</strong>은 <strong class="font-semibold">pi</strong> + <code class="font-mono text-[0.85em]">zai/glm-5.3-flash</code>(컨텍스트 100만, 네이티브 텍스트+이미지 입력, 사고 수준 <code class="font-mono text-[0.85em]">max</code>)다. 다른 하네스를 원하면 <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href={`${base}/tips/opencode/`}>OpenCode 2 안내는 이쪽</a>이다.</span>
+    <p class="mt-3 rounded-lg border border-accent-600/30 bg-accent-500/10 px-3.5 py-2.5 text-base text-ink-700 dark:border-accent-400/30 dark:text-ink-200">
+      <span data-lang="en"><strong class="font-semibold">Default setup</strong>: <strong class="font-semibold">pi</strong> + <code class="font-mono text-[0.875em]">zai/glm-5.3-flash</code> (1M context, native text + image input, thinking <code class="font-mono text-[0.875em]">max</code>). Prefer a different harness? <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href={`${base}/tips/opencode/`}>The OpenCode 2 walkthrough is here</a>.</span>
+      <span data-lang="ko"><strong class="font-semibold">기본 구성</strong>은 <strong class="font-semibold">pi</strong> + <code class="font-mono text-[0.875em]">zai/glm-5.3-flash</code>(컨텍스트 100만, 네이티브 텍스트+이미지 입력, 사고 수준 <code class="font-mono text-[0.875em]">max</code>)다. 다른 하네스를 원하면 <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href={`${base}/tips/opencode/`}>OpenCode 2 안내는 이쪽</a>이다.</span>
     </p>
   </header>
 
   <div class="space-y-6">
 
     <!-- 원클릭 설치 프롬프트 -->
-    <section class="glass-panel rounded-2xl border-2 border-accent-500/40 p-5 lg:p-6">
-      <div class="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span class="rounded-md bg-accent-500/15 px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-wide text-accent-700 dark:text-accent-400">1-click</span>
-        <h2 class="text-lg font-semibold text-ink-900 dark:text-ink-50">
+    <section class="glass-panel rounded-2xl border-2 border-accent-600/40 p-5 lg:p-6 dark:border-accent-400/35">
+      <div class="mb-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <span class="rounded-md bg-accent-500/15 px-2.5 py-0.5 font-mono text-sm font-bold uppercase tracking-wide text-accent-700 dark:text-accent-400">1-click</span>
+        <h2 class="text-xl font-semibold text-ink-900 dark:text-ink-50">
           <span data-lang="en">Let an agent do all of it</span>
           <span data-lang="ko">에이전트에게 통째로 시키기</span>
         </h2>
-        <span class="rounded-md border border-ink-300/60 px-1.5 py-0.5 font-mono text-[0.7rem] text-ink-500 dark:border-ink-700/60 dark:text-ink-400">macOS · Linux · Windows</span>
+        <span class="rounded-md border border-ink-300/60 px-2 py-0.5 font-mono text-sm text-ink-600 dark:border-ink-700/60 dark:text-ink-300">macOS · Linux · Windows</span>
       </div>
-      <p class="mb-3 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-        <span data-lang="en">Already have any coding agent running? Paste the prompt below. It installs pi or updates it to the latest release, clones or fast-forwards <code class="font-mono text-[0.85em]">cskwork/pi-setup-public</code>, runs its installer, and verifies GLM-5.3-Flash text and image capability. The repository is the source of truth; this page does not reimplement its package list.</span>
-        <span data-lang="ko">이미 코딩 에이전트가 하나라도 돌고 있다면 아래 프롬프트를 붙여넣는다. pi가 없으면 설치하고 이미 있으면 최신 버전으로 업데이트한 뒤, <code class="font-mono text-[0.85em]">cskwork/pi-setup-public</code>을 클론하거나 fast-forward한 뒤 공식 설치기를 실행하고, GLM-5.3-Flash의 텍스트·이미지 입력을 검증한다. 패키지 목록을 이 페이지에 복제하지 않고 저장소를 정본으로 쓴다.</span>
+      <p class="mb-3 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
+        <span data-lang="en">Already have any coding agent running? Paste the prompt below. It installs pi or updates it to the latest release, clones or fast-forwards <code class="font-mono text-[0.875em]">cskwork/pi-setup-public</code>, runs its installer, and verifies GLM-5.3-Flash text and image capability. The repository is the source of truth; this page does not reimplement its package list.</span>
+        <span data-lang="ko">이미 코딩 에이전트가 하나라도 돌고 있다면 아래 프롬프트를 붙여넣는다. pi가 없으면 설치하고 이미 있으면 최신 버전으로 업데이트한 뒤, <code class="font-mono text-[0.875em]">cskwork/pi-setup-public</code>을 클론하거나 fast-forward한 뒤 공식 설치기를 실행하고, GLM-5.3-Flash의 텍스트·이미지 입력을 검증한다. 패키지 목록을 이 페이지에 복제하지 않고 저장소를 정본으로 쓴다.</span>
       </p>
-      <div class="mb-3 flex flex-wrap items-center gap-2">
+      <div class="mb-3 flex flex-wrap items-center gap-3">
         <CopyButton target="#tip-setup-prompt" labelEn="Copy the setup prompt" labelKo="설치 프롬프트 복사" size="md" variant="primary" />
-        <span class="text-xs text-ink-500 dark:text-ink-400">
+        <span class="text-sm text-ink-600 dark:text-ink-300">
           <span data-lang="en">then paste it into your agent's chat</span>
           <span data-lang="ko">그대로 에이전트 채팅창에 붙여넣기</span>
         </span>
       </div>
       <details class="group">
-        <summary class="cursor-pointer list-none text-sm font-medium text-accent-700 dark:text-accent-400">
+        <summary class="flex min-h-11 cursor-pointer list-none items-center text-base font-medium text-accent-700 dark:text-accent-400">
           <span data-lang="en">Read the prompt before you run it</span>
           <span data-lang="ko">돌리기 전에 프롬프트 읽어보기</span>
-          <span class="ml-1 text-ink-500 group-open:hidden dark:text-ink-400">▸</span>
-          <span class="ml-1 hidden text-ink-500 group-open:inline dark:text-ink-400">▾</span>
+          <span class="ms-1.5 text-ink-500 group-open:hidden dark:text-ink-400" aria-hidden="true">▸</span>
+          <span class="ms-1.5 hidden text-ink-500 group-open:inline dark:text-ink-400" aria-hidden="true">▾</span>
         </summary>
-        <pre id="tip-setup-prompt" class="mt-3 max-h-[28rem] overflow-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.78rem] leading-relaxed text-ink-100">{setupPrompt}</pre>
+        <pre id="tip-setup-prompt" tabindex="0" class="mt-3 max-h-[28rem] overflow-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-3 font-mono text-sm leading-relaxed text-ink-100">{setupPrompt}</pre>
       </details>
-      <p class="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200">
+      <p class="mt-3 rounded-lg border border-amber-600/35 bg-amber-500/10 px-3.5 py-2.5 text-sm leading-relaxed text-amber-900 dark:border-amber-400/35 dark:text-amber-200">
         <span data-lang="en">⚠ This prompt installs software and writes config files as your user account. Read it first — that is what the toggle above is for. It never prints your API key, never deletes a file, and merges into existing config instead of overwriting; if it cannot do a step it reports the step instead of guessing. Prefer to see each command yourself? Skip the button and follow STEP 0-11 by hand.</span>
         <span data-lang="ko">⚠ 이 프롬프트는 당신 계정 권한으로 소프트웨어를 설치하고 설정 파일을 쓴다. 먼저 읽어보라 — 위의 펼침이 그용도다. API 키를 출력하지 않고, 파일을 지우지 않으며, 기존 설정을 덮어쓰지 않고 합친다. 못 하는 단계는 추측하지 않고 그대로 보고한다. 명령을 하나씩 눈으로 확인하며 가고 싶다면 버튼 대신 아래 STEP 0-11을 손으로 따라가면 된다.</span>
       </p>
@@ -208,25 +209,25 @@ const cmdUpdate = `pi update --all     # pi 본체 + 패키지 + 모델 카탈�
 
     <!-- STEP 0 -->
     <section class="glass-panel rounded-2xl p-5 lg:p-6">
-      <div class="mb-2 flex items-baseline gap-2">
-        <span class="font-mono text-sm font-bold text-accent-700 dark:text-accent-400">STEP 0</span>
-        <h2 class="text-lg font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Prepare a Z.ai API key</span><span data-lang="ko">준비물 — Z.ai API 키</span></h2>
+      <div class="mb-2 flex items-baseline gap-2.5">
+        <span class="font-mono text-sm font-bold tabular-nums text-accent-700 dark:text-accent-400">STEP 0</span>
+        <h2 class="text-xl font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Prepare a Z.ai API key</span><span data-lang="ko">준비물 — Z.ai API 키</span></h2>
       </div>
-      <p class="text-sm leading-relaxed text-ink-600 dark:text-ink-300">
+      <p class="max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
         <span data-lang="en">You need one Z.ai GLM key. Two ways to get it:</span>
         <span data-lang="ko">필요한 것은 딱 하나, Z.ai GLM 키다. 받는 방법은 두 가지다:</span>
       </p>
-      <ul class="mt-2 list-disc space-y-1.5 pl-6 text-sm leading-relaxed text-ink-600 dark:text-ink-300 marker:text-accent-500">
+      <ul class="mt-2 max-w-[68ch] list-disc space-y-2 pl-6 text-base leading-[1.65] text-ink-600 dark:text-ink-300 marker:text-accent-600 dark:marker:text-accent-400">
         <li>
-          <span data-lang="en"><strong class="font-semibold text-ink-800 dark:text-ink-100">Shared key from this console (recommended)</strong>: log in to the <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href="https://zai-coding-plan.vercel.app" target="_blank" rel="noopener">ZAI Plan Console</a> → 「API 키 금고」 → tap 「관리자에게 키 열람 요청」. Once the admin approves, the key appears in the vault — press 열람 to copy it.</span>
-          <span data-lang="ko"><strong class="font-semibold text-ink-800 dark:text-ink-100">이 콘솔에서 공유받기(권장)</strong>: <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href="https://zai-coding-plan.vercel.app" target="_blank" rel="noopener">ZAI Plan Console</a>에 Google 로그인 → 「API 키 금고」 화면 → 「관리자에게 키 열람 요청」 버튼 누르기. 관리자가 승인하면 금고에 공유 키가 나타나고, 「열람」 버튼으로 복사할 수 있다.</span>
+          <span data-lang="en"><strong class="font-semibold text-ink-900 dark:text-ink-50">Shared key from this console (recommended)</strong>: log in to the <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href="https://zai-coding-plan.vercel.app" target="_blank" rel="noopener noreferrer">ZAI Plan Console</a> → 「API 키 금고」 → tap 「관리자에게 키 열람 요청」. Once the admin approves, the key appears in the vault — press 열람 to copy it.</span>
+          <span data-lang="ko"><strong class="font-semibold text-ink-900 dark:text-ink-50">이 콘솔에서 공유받기(권장)</strong>: <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href="https://zai-coding-plan.vercel.app" target="_blank" rel="noopener noreferrer">ZAI Plan Console</a>에 Google 로그인 → 「API 키 금고」 화면 → 「관리자에게 키 열람 요청」 버튼 누르기. 관리자가 승인하면 금고에 공유 키가 나타나고, 「열람」 버튼으로 복사할 수 있다.</span>
         </li>
         <li>
-          <span data-lang="en"><strong class="font-semibold text-ink-800 dark:text-ink-100">Your own subscription</strong>: subscribe to the GLM Coding Plan at <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href="https://z.ai" target="_blank" rel="noopener">z.ai</a> and issue an API key from your dashboard.</span>
-          <span data-lang="ko"><strong class="font-semibold text-ink-800 dark:text-ink-100">직접 구독</strong>: <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href="https://z.ai" target="_blank" rel="noopener">z.ai</a>에서 GLM Coding Plan을 구독하고, 대시보드에서 API 키를 발급받는다.</span>
+          <span data-lang="en"><strong class="font-semibold text-ink-900 dark:text-ink-50">Your own subscription</strong>: subscribe to the GLM Coding Plan at <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href="https://z.ai" target="_blank" rel="noopener noreferrer">z.ai</a> and issue an API key from your dashboard.</span>
+          <span data-lang="ko"><strong class="font-semibold text-ink-900 dark:text-ink-50">직접 구독</strong>: <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href="https://z.ai" target="_blank" rel="noopener noreferrer">z.ai</a>에서 GLM Coding Plan을 구독하고, 대시보드에서 API 키를 발급받는다.</span>
         </li>
       </ul>
-      <p class="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200">
+      <p class="mt-3 rounded-lg border border-amber-600/35 bg-amber-500/10 px-3.5 py-2.5 text-sm leading-relaxed text-amber-900 dark:border-amber-400/35 dark:text-amber-200">
         <span data-lang="en">⚠ Treat the key like a password. Never paste it in chats or screenshots. If it leaks, ask for rotation immediately.</span>
         <span data-lang="ko">⚠ 키는 비밀번호다. 채팅·스크린샷에 절대 붙여넣지 말고, 유출되면 즉시 관리자에게 회전(교체)을 요청하라.</span>
       </p>
@@ -234,316 +235,318 @@ const cmdUpdate = `pi update --all     # pi 본체 + 패키지 + 모델 카탈�
 
     <!-- STEP 1 -->
     <section class="glass-panel rounded-2xl p-5 lg:p-6">
-      <div class="mb-2 flex items-baseline gap-2">
-        <span class="font-mono text-sm font-bold text-accent-700 dark:text-accent-400">STEP 1</span>
-        <h2 class="text-lg font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Open the terminal</span><span data-lang="ko">터미널 열기</span></h2>
+      <div class="mb-2 flex items-baseline gap-2.5">
+        <span class="font-mono text-sm font-bold tabular-nums text-accent-700 dark:text-accent-400">STEP 1</span>
+        <h2 class="text-xl font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Open the terminal</span><span data-lang="ko">터미널 열기</span></h2>
       </div>
-      <p class="text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-        <span data-lang="en">macOS: press <kbd class="rounded border border-ink-300 px-1 font-mono text-xs dark:border-ink-700">⌘+Space</kbd>, type <code class="font-mono text-[0.85em]">터미널</code> (or Terminal), Enter. Windows: press the Start key, type <code class="font-mono text-[0.85em]">PowerShell</code>, Enter.</span>
-        <span data-lang="ko">macOS: <kbd class="rounded border border-ink-300 px-1 font-mono text-xs dark:border-ink-700">⌘+스페이스</kbd>를 누르고 <code class="font-mono text-[0.85em]">터미널</code>(또는 Terminal) 입력 후 엔터. Windows: 시작 버튼 → <code class="font-mono text-[0.85em]">PowerShell</code> 검색 → 엔터. 이후 모든 명령은 이 창에 입력한다.</span>
+      <p class="max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
+        <span data-lang="en">macOS: press <kbd class="rounded border border-ink-400 px-1.5 py-0.5 font-mono text-sm dark:border-ink-600">⌘+Space</kbd>, type <code class="font-mono text-[0.875em]">터미널</code> (or Terminal), Enter. Windows: press the Start key, type <code class="font-mono text-[0.875em]">PowerShell</code>, Enter.</span>
+        <span data-lang="ko">macOS: <kbd class="rounded border border-ink-400 px-1.5 py-0.5 font-mono text-sm dark:border-ink-600">⌘+스페이스</kbd>를 누르고 <code class="font-mono text-[0.875em]">터미널</code>(또는 Terminal) 입력 후 엔터. Windows: 시작 버튼 → <code class="font-mono text-[0.875em]">PowerShell</code> 검색 → 엔터. 이후 모든 명령은 이 창에 입력한다.</span>
       </p>
     </section>
 
     <!-- STEP 2 -->
     <section class="glass-panel rounded-2xl p-5 lg:p-6">
-      <div class="mb-2 flex items-baseline gap-2">
-        <span class="font-mono text-sm font-bold text-accent-700 dark:text-accent-400">STEP 2</span>
-        <h2 class="text-lg font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Check Node.js (v22+)</span><span data-lang="ko">Node.js 확인 (v22 이상)</span></h2>
+      <div class="mb-2 flex items-baseline gap-2.5">
+        <span class="font-mono text-sm font-bold tabular-nums text-accent-700 dark:text-accent-400">STEP 2</span>
+        <h2 class="text-xl font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Check Node.js (v22+)</span><span data-lang="ko">Node.js 확인 (v22 이상)</span></h2>
       </div>
-      <p class="mb-3 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
+      <p class="mb-3 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
         <span data-lang="en">pi itself and every pi package come through npm. Check Node first:</span>
         <span data-lang="ko">pi 본체도, pi 패키지도 전부 npm을 거친다. 먼저 확인:</span>
       </p>
-      <div class="mb-3 flex items-stretch gap-2">
-        <code id="tip-node-check" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdNodeCheck}</code>
-        <CopyButton target="#tip-node-check" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-node-check" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdNodeCheck}</code>
+        <CopyButton target="#tip-node-check" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <p class="mb-2 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
+      <p class="mb-2 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
         <span data-lang="en">If the version is older or the command is not found, install Node 22:</span>
         <span data-lang="ko">버전이 더 낮거나 명령이 없다고 나오면 Node 22을 설치한다:</span>
       </p>
-      <div class="flex items-stretch gap-2">
-        <code id="tip-node-install" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdNodeInstall}</code>
-        <CopyButton target="#tip-node-install" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-node-install" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdNodeInstall}</code>
+        <CopyButton target="#tip-node-install" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
     </section>
 
     <!-- STEP 3 -->
     <section class="glass-panel rounded-2xl p-5 lg:p-6">
-      <div class="mb-2 flex items-baseline gap-2">
-        <span class="font-mono text-sm font-bold text-accent-700 dark:text-accent-400">STEP 3</span>
-        <h2 class="text-lg font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Install pi</span><span data-lang="ko">pi 설치</span></h2>
+      <div class="mb-2 flex items-baseline gap-2.5">
+        <span class="font-mono text-sm font-bold tabular-nums text-accent-700 dark:text-accent-400">STEP 3</span>
+        <h2 class="text-xl font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Install pi</span><span data-lang="ko">pi 설치</span></h2>
       </div>
-      <p class="mb-2 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-        <span data-lang="en">The npm package is <code class="font-mono text-[0.85em]">@earendil-works/pi-coding-agent</code> and the command it installs is <code class="font-mono text-[0.85em]">pi</code>. <code class="font-mono text-[0.85em]">--ignore-scripts</code> skips dependency lifecycle scripts — pi does not need them:</span>
-        <span data-lang="ko">npm 패키지 이름은 <code class="font-mono text-[0.85em]">@earendil-works/pi-coding-agent</code>이고, 설치되는 명령 이름은 <code class="font-mono text-[0.85em]">pi</code>다. <code class="font-mono text-[0.85em]">--ignore-scripts</code>는 의존성 설치 스크립트를 건너뛰는 옵션이며, pi는 그 스크립트가 필요 없다:</span>
+      <p class="mb-3 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
+        <span data-lang="en">The npm package is <code class="font-mono text-[0.875em]">@earendil-works/pi-coding-agent</code> and the command it installs is <code class="font-mono text-[0.875em]">pi</code>. <code class="font-mono text-[0.875em]">--ignore-scripts</code> skips dependency lifecycle scripts — pi does not need them:</span>
+        <span data-lang="ko">npm 패키지 이름은 <code class="font-mono text-[0.875em]">@earendil-works/pi-coding-agent</code>이고, 설치되는 명령 이름은 <code class="font-mono text-[0.875em]">pi</code>다. <code class="font-mono text-[0.875em]">--ignore-scripts</code>는 의존성 설치 스크립트를 건너뛰는 옵션이며, pi는 그 스크립트가 필요 없다:</span>
       </p>
-      <div class="mb-3 flex items-stretch gap-2">
-        <code id="tip-install" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdInstall}</code>
-        <CopyButton target="#tip-install" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-install" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdInstall}</code>
+        <CopyButton target="#tip-install" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <div class="mb-3 flex items-stretch gap-2">
-        <code id="tip-install-alt" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdInstallAlt}</code>
-        <CopyButton target="#tip-install-alt" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-install-alt" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdInstallAlt}</code>
+        <CopyButton target="#tip-install-alt" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <div class="flex items-stretch gap-2">
-        <code id="tip-verify" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdVerify}</code>
-        <CopyButton target="#tip-verify" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-verify" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdVerify}</code>
+        <CopyButton target="#tip-verify" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
     </section>
 
     <!-- STEP 4 -->
     <section class="glass-panel rounded-2xl p-5 lg:p-6">
-      <div class="mb-2 flex items-baseline gap-2">
-        <span class="font-mono text-sm font-bold text-accent-700 dark:text-accent-400">STEP 4</span>
-        <h2 class="text-lg font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Connect your Z.ai key</span><span data-lang="ko">Z.ai 키 연결</span></h2>
+      <div class="mb-2 flex items-baseline gap-2.5">
+        <span class="font-mono text-sm font-bold tabular-nums text-accent-700 dark:text-accent-400">STEP 4</span>
+        <h2 class="text-xl font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Connect your Z.ai key</span><span data-lang="ko">Z.ai 키 연결</span></h2>
       </div>
-      <p class="mb-3 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-        <span data-lang="en">Two routes. Inside pi, run <code class="font-mono text-[0.85em]">/login</code> and pick <strong>ZAI Coding Plan (Global)</strong> — the key is saved to <code class="font-mono text-[0.85em]">~/.pi/agent/auth.json</code> under the <code class="font-mono text-[0.85em]">zai</code> entry and reused from then on. Or set the environment variable before launching:</span>
-        <span data-lang="ko">두 가지 길이 있다. pi 안에서 <code class="font-mono text-[0.85em]">/login</code>을 실행하고 <strong>ZAI Coding Plan (Global)</strong>을 고르면 키가 <code class="font-mono text-[0.85em]">~/.pi/agent/auth.json</code>의 <code class="font-mono text-[0.85em]">zai</code> 항목에 저장되고 다음부터 자동으로 쓰인다. 아니면 실행 전에 환경변수로 넣는다:</span>
+      <p class="mb-3 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
+        <span data-lang="en">Two routes. Inside pi, run <code class="font-mono text-[0.875em]">/login</code> and pick <strong>ZAI Coding Plan (Global)</strong> — the key is saved to <code class="font-mono text-[0.875em]">~/.pi/agent/auth.json</code> under the <code class="font-mono text-[0.875em]">zai</code> entry and reused from then on. Or set the environment variable before launching:</span>
+        <span data-lang="ko">두 가지 길이 있다. pi 안에서 <code class="font-mono text-[0.875em]">/login</code>을 실행하고 <strong>ZAI Coding Plan (Global)</strong>을 고르면 키가 <code class="font-mono text-[0.875em]">~/.pi/agent/auth.json</code>의 <code class="font-mono text-[0.875em]">zai</code> 항목에 저장되고 다음부터 자동으로 쓰인다. 아니면 실행 전에 환경변수로 넣는다:</span>
       </p>
-      <div class="mb-3 flex items-stretch gap-2">
-        <code id="tip-auth-env" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdAuthEnv}</code>
-        <CopyButton target="#tip-auth-env" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-auth-env" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdAuthEnv}</code>
+        <CopyButton target="#tip-auth-env" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <p class="mb-2 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
+      <p class="mb-2 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
         <span data-lang="en">Then confirm the subscription actually unlocked the models:</span>
         <span data-lang="ko">그다음 구독으로 모델이 실제로 열렸는지 확인한다:</span>
       </p>
-      <div class="mb-3 flex items-stretch gap-2">
-        <code id="tip-auth-check" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdAuthCheck}</code>
-        <CopyButton target="#tip-auth-check" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-auth-check" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdAuthCheck}</code>
+        <CopyButton target="#tip-auth-check" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <p class="text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-        <span data-lang="en">The same <code class="font-mono text-[0.85em]">/login</code> screen also takes a Claude Pro/Max, ChatGPT Plus/Pro (Codex), or GitHub Copilot subscription, so one pi install can hold several providers side by side — this guide stays on the single GLM key.</span>
-        <span data-lang="ko">같은 <code class="font-mono text-[0.85em]">/login</code> 화면에서 Claude Pro/Max, ChatGPT Plus/Pro(Codex), GitHub Copilot 구독도 붙일 수 있어서, pi 하나에 여러 공급자를 동시에 둘 수 있다. 이 문서는 GLM 키 하나만으로 진행한다.</span>
+      <p class="max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
+        <span data-lang="en">The same <code class="font-mono text-[0.875em]">/login</code> screen also takes a Claude Pro/Max, ChatGPT Plus/Pro (Codex), or GitHub Copilot subscription, so one pi install can hold several providers side by side — this guide stays on the single GLM key.</span>
+        <span data-lang="ko">같은 <code class="font-mono text-[0.875em]">/login</code> 화면에서 Claude Pro/Max, ChatGPT Plus/Pro(Codex), GitHub Copilot 구독도 붙일 수 있어서, pi 하나에 여러 공급자를 동시에 둘 수 있다. 이 문서는 GLM 키 하나만으로 진행한다.</span>
       </p>
     </section>
 
     <!-- STEP 5 -->
     <section class="glass-panel rounded-2xl p-5 lg:p-6">
-      <div class="mb-2 flex items-baseline gap-2">
-        <span class="font-mono text-sm font-bold text-accent-700 dark:text-accent-400">STEP 5</span>
-        <h2 class="text-lg font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Pin GLM-5.3-Flash as the default</span><span data-lang="ko">기본 모델을 GLM-5.3-Flash로 고정</span></h2>
+      <div class="mb-2 flex items-baseline gap-2.5">
+        <span class="font-mono text-sm font-bold tabular-nums text-accent-700 dark:text-accent-400">STEP 5</span>
+        <h2 class="text-xl font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Pin GLM-5.3-Flash as the default</span><span data-lang="ko">기본 모델을 GLM-5.3-Flash로 고정</span></h2>
       </div>
-      <p class="mb-3 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-        <span data-lang="en">pi reads <code class="font-mono text-[0.85em]">~/.pi/agent/settings.json</code>. Pin the provider, the model, and the thinking level once so every new session starts there. The snippet merges into the existing file, so nothing already in it is lost:</span>
-        <span data-lang="ko">pi는 <code class="font-mono text-[0.85em]">~/.pi/agent/settings.json</code>을 읽는다. 공급자·모델·사고 수준을 한 번 고정해 두면 새 세션이 항상 그 상태로 시작한다. 아래 스크립트는 기존 파일에 <em>합치는</em> 방식이라 이미 있는 값은 그대로 살아 있다:</span>
+      <p class="mb-3 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
+        <span data-lang="en">pi reads <code class="font-mono text-[0.875em]">~/.pi/agent/settings.json</code>. Pin the provider, the model, and the thinking level once so every new session starts there. The snippet merges into the existing file, so nothing already in it is lost:</span>
+        <span data-lang="ko">pi는 <code class="font-mono text-[0.875em]">~/.pi/agent/settings.json</code>을 읽는다. 공급자·모델·사고 수준을 한 번 고정해 두면 새 세션이 항상 그 상태로 시작한다. 아래 스크립트는 기존 파일에 <em>합치는</em> 방식이라 이미 있는 값은 그대로 살아 있다:</span>
       </p>
-      <div class="mb-3 flex items-stretch gap-2">
-        <code id="tip-default-model" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdDefaultModel}</code>
-        <CopyButton target="#tip-default-model" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-default-model" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdDefaultModel}</code>
+        <CopyButton target="#tip-default-model" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <div class="mb-3 flex items-stretch gap-2">
-        <code id="tip-model-check" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdModelCheck}</code>
-        <CopyButton target="#tip-model-check" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-model-check" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdModelCheck}</code>
+        <CopyButton target="#tip-model-check" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[34rem] border-collapse text-left text-sm">
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Z.ai GLM models comparison" data-aria-en="Z.ai GLM models comparison" data-aria-ko="Z.ai GLM 모델 비교표">
+        <table class="w-full min-w-[34rem] border-collapse text-start text-sm">
+          <caption class="sr-only"><span data-lang="en">Available Z.ai GLM models and context sizes</span><span data-lang="ko">사용 가능한 Z.ai GLM 모델과 컨텍스트 크기</span></caption>
           <thead>
-            <tr class="border-b border-ink-200/70 text-ink-700 dark:border-ink-700/60 dark:text-ink-200">
-              <th class="py-2 pr-3 font-semibold"><span data-lang="en">Model</span><span data-lang="ko">모델</span></th>
-              <th class="py-2 pr-3 font-semibold"><span data-lang="en">Context</span><span data-lang="ko">컨텍스트</span></th>
-              <th class="py-2 font-semibold"><span data-lang="en">Use it for</span><span data-lang="ko">쓰임새</span></th>
+            <tr class="border-b border-ink-200/70 text-ink-800 dark:border-ink-700/60 dark:text-ink-100">
+              <th scope="col" class="py-2.5 pe-3 font-semibold"><span data-lang="en">Model</span><span data-lang="ko">모델</span></th>
+              <th scope="col" class="py-2.5 pe-3 font-semibold"><span data-lang="en">Context</span><span data-lang="ko">컨텍스트</span></th>
+              <th scope="col" class="py-2.5 font-semibold"><span data-lang="en">Use it for</span><span data-lang="ko">쓰임새</span></th>
             </tr>
           </thead>
-          <tbody class="text-ink-600 dark:text-ink-300">
+          <tbody class="text-ink-700 dark:text-ink-200">
             <tr class="border-b border-ink-200/50 dark:border-ink-800/60">
-              <td class="py-2 pr-3 font-mono text-[0.82rem]">zai/glm-5.3-flash</td>
-              <td class="py-2 pr-3">1,000,000</td>
-              <td class="py-2"><span data-lang="en">Default. Native text + image input.</span><span data-lang="ko">기본값. 텍스트와 이미지를 직접 입력.</span></td>
+              <td class="py-2.5 pe-3 font-mono text-sm">zai/glm-5.3-flash</td>
+              <td class="py-2.5 pe-3 tabular-nums">1,000,000</td>
+              <td class="py-2.5"><span data-lang="en">Default. Native text + image input.</span><span data-lang="ko">기본값. 텍스트와 이미지를 직접 입력.</span></td>
             </tr>
             <tr class="border-b border-ink-200/50 dark:border-ink-800/60">
-              <td class="py-2 pr-3 font-mono text-[0.82rem]">zai/glm-5.2</td>
-              <td class="py-2 pr-3">1,000,000</td>
-              <td class="py-2"><span data-lang="en">Previous generation.</span><span data-lang="ko">이전 세대 주력.</span></td>
+              <td class="py-2.5 pe-3 font-mono text-sm">zai/glm-5.2</td>
+              <td class="py-2.5 pe-3 tabular-nums">1,000,000</td>
+              <td class="py-2.5"><span data-lang="en">Previous generation.</span><span data-lang="ko">이전 세대 주력.</span></td>
             </tr>
             <tr class="border-b border-ink-200/50 dark:border-ink-800/60">
-              <td class="py-2 pr-3 font-mono text-[0.82rem]">zai/glm-5-turbo</td>
-              <td class="py-2 pr-3">200,000</td>
-              <td class="py-2"><span data-lang="en">Cheap bulk work — search, summaries, boilerplate.</span><span data-lang="ko">값싼 대량 작업 — 검색·요약·정형 코드.</span></td>
+              <td class="py-2.5 pe-3 font-mono text-sm">zai/glm-5-turbo</td>
+              <td class="py-2.5 pe-3 tabular-nums">200,000</td>
+              <td class="py-2.5"><span data-lang="en">Cheap bulk work — search, summaries, boilerplate.</span><span data-lang="ko">값싼 대량 작업 — 검색·요약·정형 코드.</span></td>
             </tr>
             <tr>
-              <td class="py-2 pr-3 font-mono text-[0.82rem]">zai/glm-4.7</td>
-              <td class="py-2 pr-3">204,800</td>
-              <td class="py-2"><span data-lang="en">Older generation.</span><span data-lang="ko">구세대.</span></td>
+              <td class="py-2.5 pe-3 font-mono text-sm">zai/glm-4.7</td>
+              <td class="py-2.5 pe-3 tabular-nums">204,800</td>
+              <td class="py-2.5"><span data-lang="en">Older generation.</span><span data-lang="ko">구세대.</span></td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="mt-3 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-        <span data-lang="en">Switch mid-session with <code class="font-mono text-[0.85em]">/model</code> (or <kbd class="rounded border border-ink-300 px-1 font-mono text-xs dark:border-ink-700">Ctrl+L</kbd>). GLM-5.3-Flash maps <code class="font-mono text-[0.85em]">low</code>, <code class="font-mono text-[0.85em]">high</code>, and <code class="font-mono text-[0.85em]">max</code>; <code class="font-mono text-[0.85em]">max</code> is simply the top setting.</span>
-        <span data-lang="ko">세션 도중 바꾸려면 <code class="font-mono text-[0.85em]">/model</code>(또는 <kbd class="rounded border border-ink-300 px-1 font-mono text-xs dark:border-ink-700">Ctrl+L</kbd>). GLM-5.3-Flash의 사고 수준은 <code class="font-mono text-[0.85em]">low</code>·<code class="font-mono text-[0.85em]">high</code>·<code class="font-mono text-[0.85em]">max</code>이고, <code class="font-mono text-[0.85em]">max</code>는 그 척도의 맨 위다.</span>
+      <p class="mt-3 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
+        <span data-lang="en">Switch mid-session with <code class="font-mono text-[0.875em]">/model</code> (or <kbd class="rounded border border-ink-400 px-1.5 py-0.5 font-mono text-sm dark:border-ink-600">Ctrl+L</kbd>). GLM-5.3-Flash maps <code class="font-mono text-[0.875em]">low</code>, <code class="font-mono text-[0.875em]">high</code>, and <code class="font-mono text-[0.875em]">max</code>; <code class="font-mono text-[0.875em]">max</code> is simply the top setting.</span>
+        <span data-lang="ko">세션 도중 바꾸려면 <code class="font-mono text-[0.875em]">/model</code>(또는 <kbd class="rounded border border-ink-400 px-1.5 py-0.5 font-mono text-sm dark:border-ink-600">Ctrl+L</kbd>). GLM-5.3-Flash의 사고 수준은 <code class="font-mono text-[0.875em]">low</code>·<code class="font-mono text-[0.875em]">high</code>·<code class="font-mono text-[0.875em]">max</code>이고, <code class="font-mono text-[0.875em]">max</code>는 그 척도의 맨 위다.</span>
       </p>
     </section>
 
     <!-- STEP 6 -->
     <section class="glass-panel rounded-2xl p-5 lg:p-6">
-      <div class="mb-2 flex items-baseline gap-2">
-        <span class="font-mono text-sm font-bold text-accent-700 dark:text-accent-400">STEP 6</span>
-        <h2 class="text-lg font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Use native multimodal input</span><span data-lang="ko">네이티브 멀티모달 입력 쓰기</span></h2>
+      <div class="mb-2 flex items-baseline gap-2.5">
+        <span class="font-mono text-sm font-bold tabular-nums text-accent-700 dark:text-accent-400">STEP 6</span>
+        <h2 class="text-xl font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Use native multimodal input</span><span data-lang="ko">네이티브 멀티모달 입력 쓰기</span></h2>
       </div>
-      <p class="mb-3 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-        <span data-lang="en">GLM-5.3-Flash is the first natively multimodal GLM-5 model. When pi's model declaration includes <code class="font-mono text-[0.85em]">["text", "image"]</code>, the normal <code class="font-mono text-[0.85em]">read</code> tool passes images directly to the active model.</span>
-        <span data-lang="ko">GLM-5.3-Flash는 GLM-5 계열 최초의 네이티브 멀티모달 모델이다. pi 모델 선언이 <code class="font-mono text-[0.85em]">["text", "image"]</code>를 포함하면 기본 <code class="font-mono text-[0.85em]">read</code> 도구가 이미지를 활성 모델에 직접 넘긴다.</span>
+      <p class="mb-3 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
+        <span data-lang="en">GLM-5.3-Flash is the first natively multimodal GLM-5 model. When pi's model declaration includes <code class="font-mono text-[0.875em]">["text", "image"]</code>, the normal <code class="font-mono text-[0.875em]">read</code> tool passes images directly to the active model.</span>
+        <span data-lang="ko">GLM-5.3-Flash는 GLM-5 계열 최초의 네이티브 멀티모달 모델이다. pi 모델 선언이 <code class="font-mono text-[0.875em]">["text", "image"]</code>를 포함하면 기본 <code class="font-mono text-[0.875em]">read</code> 도구가 이미지를 활성 모델에 직접 넘긴다.</span>
       </p>
-      <div class="mb-3 flex items-stretch gap-2">
-        <code id="tip-vision-use" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdVisionUse}</code>
-        <CopyButton target="#tip-vision-use" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-vision-use" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdVisionUse}</code>
+        <CopyButton target="#tip-vision-use" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <p class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200">
-        <span data-lang="en">⚠ A multimodal model name alone is not enough: <code class="font-mono text-[0.85em]">models.json</code> must declare the image input. The default <code class="font-mono text-[0.85em]">pi-setup</code> repository does this for GLM-5.3-Flash.</span>
-        <span data-lang="ko">⚠ 모델 이름만 멀티모달이어서는 부족하다. <code class="font-mono text-[0.85em]">models.json</code>이 이미지 입력을 선언해야 한다. 기본 <code class="font-mono text-[0.85em]">pi-setup</code> 저장소가 GLM-5.3-Flash에 이 선언을 제공한다.</span>
+      <p class="rounded-lg border border-amber-600/35 bg-amber-500/10 px-3.5 py-2.5 text-sm leading-relaxed text-amber-900 dark:border-amber-400/35 dark:text-amber-200">
+        <span data-lang="en">⚠ A multimodal model name alone is not enough: <code class="font-mono text-[0.875em]">models.json</code> must declare the image input. The default <code class="font-mono text-[0.875em]">pi-setup</code> repository does this for GLM-5.3-Flash.</span>
+        <span data-lang="ko">⚠ 모델 이름만 멀티모달이어서는 부족하다. <code class="font-mono text-[0.875em]">models.json</code>이 이미지 입력을 선언해야 한다. 기본 <code class="font-mono text-[0.875em]">pi-setup</code> 저장소가 GLM-5.3-Flash에 이 선언을 제공한다.</span>
       </p>
     </section>
 
     <!-- STEP 7 -->
     <section class="glass-panel rounded-2xl p-5 lg:p-6">
-      <div class="mb-2 flex items-baseline gap-2">
-        <span class="font-mono text-sm font-bold text-accent-700 dark:text-accent-400">STEP 7</span>
-        <h2 class="text-lg font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">The package set</span><span data-lang="ko">패키지 한 벌</span></h2>
+      <div class="mb-2 flex items-baseline gap-2.5">
+        <span class="font-mono text-sm font-bold tabular-nums text-accent-700 dark:text-accent-400">STEP 7</span>
+        <h2 class="text-xl font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">The package set</span><span data-lang="ko">패키지 한 벌</span></h2>
       </div>
-      <p class="mb-3 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-        <span data-lang="en">pi ships deliberately bare — four tools: <code class="font-mono text-[0.85em]">read</code>, <code class="font-mono text-[0.85em]">write</code>, <code class="font-mono text-[0.85em]">edit</code>, <code class="font-mono text-[0.85em]">bash</code>. Everything else is a package you opt into. This is the exact set behind this site's default setup. <code class="font-mono text-[0.85em]">pi install</code> accepts one source per call, so this loops (verified — passing several at once errors with <em>Unexpected argument</em>):</span>
-        <span data-lang="ko">pi는 일부러 헐겁게 나온다 — 도구는 <code class="font-mono text-[0.85em]">read</code>·<code class="font-mono text-[0.85em]">write</code>·<code class="font-mono text-[0.85em]">edit</code>·<code class="font-mono text-[0.85em]">bash</code> 넷뿐이다. 나머지는 전부 직접 골라 붙이는 패키지다. 아래가 이 사이트 기본 구성의 실제 한 벌이다. <code class="font-mono text-[0.85em]">pi install</code>은 한 번에 하나씩만 받으므로 반복문을 쓴다(실측 — 여러 개를 한 줄에 넣으면 <em>Unexpected argument</em> 오류가 난다):</span>
+      <p class="mb-3 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
+        <span data-lang="en">pi ships deliberately bare — four tools: <code class="font-mono text-[0.875em]">read</code>, <code class="font-mono text-[0.875em]">write</code>, <code class="font-mono text-[0.875em]">edit</code>, <code class="font-mono text-[0.875em]">bash</code>. Everything else is a package you opt into. This is the exact set behind this site's default setup. <code class="font-mono text-[0.875em]">pi install</code> accepts one source per call, so this loops (verified — passing several at once errors with <em>Unexpected argument</em>):</span>
+        <span data-lang="ko">pi는 일부러 헐겁게 나온다 — 도구는 <code class="font-mono text-[0.875em]">read</code>·<code class="font-mono text-[0.875em]">write</code>·<code class="font-mono text-[0.875em]">edit</code>·<code class="font-mono text-[0.875em]">bash</code> 넷뿐이다. 나머지는 전부 직접 골라 붙이는 패키지다. 아래가 이 사이트 기본 구성의 실제 한 벌이다. <code class="font-mono text-[0.875em]">pi install</code>은 한 번에 하나씩만 받으므로 반복문을 쓴다(실측 — 여러 개를 한 줄에 넣으면 <em>Unexpected argument</em> 오류가 난다):</span>
       </p>
-      <div class="mb-3 flex items-stretch gap-2">
-        <code id="tip-packages" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdPackages}</code>
-        <CopyButton target="#tip-packages" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-packages" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdPackages}</code>
+        <CopyButton target="#tip-packages" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[34rem] border-collapse text-left text-sm">
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="pi package list" data-aria-en="pi package list" data-aria-ko="pi 패키지 목록">
+        <table class="w-full min-w-[34rem] border-collapse text-start text-sm">
+          <caption class="sr-only"><span data-lang="en">Default pi packages and their roles</span><span data-lang="ko">기본 pi 패키지와 역할</span></caption>
           <thead>
-            <tr class="border-b border-ink-200/70 text-ink-700 dark:border-ink-700/60 dark:text-ink-200">
-              <th class="py-2 pr-3 font-semibold"><span data-lang="en">Package</span><span data-lang="ko">패키지</span></th>
-              <th class="py-2 font-semibold"><span data-lang="en">What it adds</span><span data-lang="ko">무엇을 더하나</span></th>
+            <tr class="border-b border-ink-200/70 text-ink-800 dark:border-ink-700/60 dark:text-ink-100">
+              <th scope="col" class="py-2.5 pe-3 font-semibold"><span data-lang="en">Package</span><span data-lang="ko">패키지</span></th>
+              <th scope="col" class="py-2.5 font-semibold"><span data-lang="en">What it adds</span><span data-lang="ko">무엇을 더하나</span></th>
             </tr>
           </thead>
-          <tbody class="text-ink-600 dark:text-ink-300">
-            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2 pr-3 font-mono text-[0.8rem]">pi-subagents</td><td class="py-2"><span data-lang="en">Child agents — review, scouting, parallel audits, background jobs.</span><span data-lang="ko">자식 에이전트 — 리뷰·정찰·병렬 감사·백그라운드 작업.</span></td></tr>
-            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2 pr-3 font-mono text-[0.8rem]">pi-lens</td><td class="py-2"><span data-lang="en">LSP diagnostics, symbol search, module outlines — code intelligence.</span><span data-lang="ko">LSP 진단·심볼 검색·모듈 개요 — 코드 이해 도구.</span></td></tr>
-            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2 pr-3 font-mono text-[0.8rem]">pi-web-access</td><td class="py-2"><span data-lang="en">Web search and URL fetching.</span><span data-lang="ko">웹 검색과 URL 가져오기.</span></td></tr>
-            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2 pr-3 font-mono text-[0.8rem]">context-mode</td><td class="py-2"><span data-lang="en">Runs code over big outputs in a sandbox so raw bytes never fill the context window.</span><span data-lang="ko">큰 출력을 샌드박스 안에서 코드로 처리해, 원문이 컨텍스트를 잡아먹지 않게 한다.</span></td></tr>
-            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2 pr-3 font-mono text-[0.8rem]">pi-mcp-adapter</td><td class="py-2"><span data-lang="en">Connects MCP servers (the standard way agents attach external tools).</span><span data-lang="ko">MCP 서버 연결 — 에이전트가 외부 도구를 붙이는 표준 규약.</span></td></tr>
-            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2 pr-3 font-mono text-[0.8rem]">pi-background-tasks</td><td class="py-2"><span data-lang="en">Long-running commands (test suites, dev servers) without blocking the session.</span><span data-lang="ko">테스트·개발 서버처럼 오래 도는 명령을 세션을 막지 않고 실행.</span></td></tr>
-            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2 pr-3 font-mono text-[0.8rem]">@gotgenes/pi-permission-system</td><td class="py-2"><span data-lang="en">allow / ask / deny gates over tools, bash, MCP, and paths. STEP 9 configures it.</span><span data-lang="ko">도구·bash·MCP·경로에 allow/ask/deny 관문. 설정은 STEP 9.</span></td></tr>
-            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2 pr-3 font-mono text-[0.8rem]">@juicesharp/rpiv-todo</td><td class="py-2"><span data-lang="en">A task list the agent keeps across a multi-step job.</span><span data-lang="ko">여러 단계 작업 동안 에이전트가 유지하는 할 일 목록.</span></td></tr>
-            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2 pr-3 font-mono text-[0.8rem]">@juicesharp/rpiv-ask-user-question</td><td class="py-2"><span data-lang="en">Lets the agent ask you structured multiple-choice questions mid-run.</span><span data-lang="ko">작업 도중 에이전트가 객관식으로 물어볼 수 있게 한다.</span></td></tr>
-            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2 pr-3 font-mono text-[0.8rem]">@samfp/pi-memory</td><td class="py-2"><span data-lang="en">Persistent facts, preferences, and lessons across sessions.</span><span data-lang="ko">세션을 넘어 남는 사실·선호·교훈 저장소.</span></td></tr>
-            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2 pr-3 font-mono text-[0.8rem]">pi-markdown-preview</td><td class="py-2"><span data-lang="en">Export Markdown/LaTeX to PDF, HTML, or PNG.</span><span data-lang="ko">마크다운·LaTeX를 PDF·HTML·PNG로 내보내기.</span></td></tr>
-            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2 pr-3 font-mono text-[0.8rem]">pi-powerline-footer</td><td class="py-2"><span data-lang="en">Status footer: model, token usage, cost.</span><span data-lang="ko">하단 상태줄 — 모델·토큰 사용량·비용.</span></td></tr>
-            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2 pr-3 font-mono text-[0.8rem]">pi-simplify</td><td class="py-2"><span data-lang="en">Trims the built-in prompt surface.</span><span data-lang="ko">기본 프롬프트 표면을 줄인다.</span></td></tr>
-            <tr><td class="py-2 pr-3 font-mono text-[0.8rem]">@narumitw/pi-goal · pi-usage</td><td class="py-2"><span data-lang="en">Goal tracking and usage/budget reporting.</span><span data-lang="ko">목표 추적과 사용량·예산 리포트.</span></td></tr>
+          <tbody class="text-ink-700 dark:text-ink-200">
+            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2.5 pe-3 font-mono text-sm">pi-subagents</td><td class="py-2.5"><span data-lang="en">Child agents — review, scouting, parallel audits, background jobs.</span><span data-lang="ko">자식 에이전트 — 리뷰·정찰·병렬 감사·백그라운드 작업.</span></td></tr>
+            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2.5 pe-3 font-mono text-sm">pi-lens</td><td class="py-2.5"><span data-lang="en">LSP diagnostics, symbol search, module outlines — code intelligence.</span><span data-lang="ko">LSP 진단·심볼 검색·모듈 개요 — 코드 이해 도구.</span></td></tr>
+            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2.5 pe-3 font-mono text-sm">pi-web-access</td><td class="py-2.5"><span data-lang="en">Web search and URL fetching.</span><span data-lang="ko">웹 검색과 URL 가져오기.</span></td></tr>
+            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2.5 pe-3 font-mono text-sm">context-mode</td><td class="py-2.5"><span data-lang="en">Runs code over big outputs in a sandbox so raw bytes never fill the context window.</span><span data-lang="ko">큰 출력을 샌드박스 안에서 코드로 처리해, 원문이 컨텍스트를 잡아먹지 않게 한다.</span></td></tr>
+            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2.5 pe-3 font-mono text-sm">pi-mcp-adapter</td><td class="py-2.5"><span data-lang="en">Connects MCP servers (the standard way agents attach external tools).</span><span data-lang="ko">MCP 서버 연결 — 에이전트가 외부 도구를 붙이는 표준 규약.</span></td></tr>
+            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2.5 pe-3 font-mono text-sm">pi-background-tasks</td><td class="py-2.5"><span data-lang="en">Long-running commands (test suites, dev servers) without blocking the session.</span><span data-lang="ko">테스트·개발 서버처럼 오래 도는 명령을 세션을 막지 않고 실행.</span></td></tr>
+            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2.5 pe-3 font-mono text-sm">@gotgenes/pi-permission-system</td><td class="py-2.5"><span data-lang="en">allow / ask / deny gates over tools, bash, MCP, and paths. STEP 9 configures it.</span><span data-lang="ko">도구·bash·MCP·경로에 allow/ask/deny 관문. 설정은 STEP 9.</span></td></tr>
+            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2.5 pe-3 font-mono text-sm">@juicesharp/rpiv-todo</td><td class="py-2.5"><span data-lang="en">A task list the agent keeps across a multi-step job.</span><span data-lang="ko">여러 단계 작업 동안 에이전트가 유지하는 할 일 목록.</span></td></tr>
+            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2.5 pe-3 font-mono text-sm">@juicesharp/rpiv-ask-user-question</td><td class="py-2.5"><span data-lang="en">Lets the agent ask you structured multiple-choice questions mid-run.</span><span data-lang="ko">작업 도중 에이전트가 객관식으로 물어볼 수 있게 한다.</span></td></tr>
+            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2.5 pe-3 font-mono text-sm">@samfp/pi-memory</td><td class="py-2.5"><span data-lang="en">Persistent facts, preferences, and lessons across sessions.</span><span data-lang="ko">세션을 넘어 남는 사실·선호·교훈 저장소.</span></td></tr>
+            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2.5 pe-3 font-mono text-sm">pi-markdown-preview</td><td class="py-2.5"><span data-lang="en">Export Markdown/LaTeX to PDF, HTML, or PNG.</span><span data-lang="ko">마크다운·LaTeX를 PDF·HTML·PNG로 내보내기.</span></td></tr>
+            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2.5 pe-3 font-mono text-sm">pi-powerline-footer</td><td class="py-2.5"><span data-lang="en">Status footer: model, token usage, cost.</span><span data-lang="ko">하단 상태줄 — 모델·토큰 사용량·비용.</span></td></tr>
+            <tr class="border-b border-ink-200/50 dark:border-ink-800/60"><td class="py-2.5 pe-3 font-mono text-sm">pi-simplify</td><td class="py-2.5"><span data-lang="en">Trims the built-in prompt surface.</span><span data-lang="ko">기본 프롬프트 표면을 줄인다.</span></td></tr>
+            <tr><td class="py-2.5 pe-3 font-mono text-sm">@narumitw/pi-goal · pi-usage</td><td class="py-2.5"><span data-lang="en">Goal tracking and usage/budget reporting.</span><span data-lang="ko">목표 추적과 사용량·예산 리포트.</span></td></tr>
           </tbody>
         </table>
       </div>
-      <p class="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200">
-        <span data-lang="en">⚠ pi packages run with your full local permissions — extensions are executable TypeScript and skills can direct the model to run commands. Install only what you can inspect. <code class="font-mono text-[0.85em]">pi-subagents</code> + <code class="font-mono text-[0.85em]">pi-lens</code> is already a useful minimal extension set.</span>
-        <span data-lang="ko">⚠ pi 패키지는 당신의 로컬 권한으로 실행된다. 확장은 실제 TypeScript 코드이고, 스킬은 모델에게 명령 실행을 지시할 수 있다. 읽고 납득한 것만 설치하라. <code class="font-mono text-[0.85em]">pi-subagents</code> + <code class="font-mono text-[0.85em]">pi-lens</code>만으로도 쓸 만한 최소 확장 세트다.</span>
+      <p class="mt-3 rounded-lg border border-amber-600/35 bg-amber-500/10 px-3.5 py-2.5 text-sm leading-relaxed text-amber-900 dark:border-amber-400/35 dark:text-amber-200">
+        <span data-lang="en">⚠ pi packages run with your full local permissions — extensions are executable TypeScript and skills can direct the model to run commands. Install only what you can inspect. <code class="font-mono text-[0.875em]">pi-subagents</code> + <code class="font-mono text-[0.875em]">pi-lens</code> is already a useful minimal extension set.</span>
+        <span data-lang="ko">⚠ pi 패키지는 당신의 로컬 권한으로 실행된다. 확장은 실제 TypeScript 코드이고, 스킬은 모델에게 명령 실행을 지시할 수 있다. 읽고 납득한 것만 설치하라. <code class="font-mono text-[0.875em]">pi-subagents</code> + <code class="font-mono text-[0.875em]">pi-lens</code>만으로도 쓸 만한 최소 확장 세트다.</span>
       </p>
     </section>
 
     <!-- STEP 8 -->
     <section class="glass-panel rounded-2xl p-5 lg:p-6">
-      <div class="mb-2 flex items-baseline gap-2">
-        <span class="font-mono text-sm font-bold text-accent-700 dark:text-accent-400">STEP 8</span>
-        <h2 class="text-lg font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Subagents — one model, six gates</span><span data-lang="ko">서브에이전트 — 모델 하나, 관문 여섯</span></h2>
+      <div class="mb-2 flex items-baseline gap-2.5">
+        <span class="font-mono text-sm font-bold tabular-nums text-accent-700 dark:text-accent-400">STEP 8</span>
+        <h2 class="text-xl font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Subagents — one model, six gates</span><span data-lang="ko">서브에이전트 — 모델 하나, 관문 여섯</span></h2>
       </div>
-      <p class="mb-3 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-        <span data-lang="en">With <code class="font-mono text-[0.85em]">pi-subagents</code> installed, the main agent can hand work to child agents that each start with a clean context. Pinning every gate to <code class="font-mono text-[0.85em]">zai/glm-5.3-flash</code> at thinking <code class="font-mono text-[0.85em]">max</code> keeps the whole pipeline on one subscription; skills define the role differences:</span>
-        <span data-lang="ko"><code class="font-mono text-[0.85em]">pi-subagents</code>를 깔면 주 에이전트가 깨끗한 컨텍스트의 자식 에이전트에게 일을 넘길 수 있다. 모든 관문을 <code class="font-mono text-[0.85em]">zai/glm-5.3-flash</code> · 사고 <code class="font-mono text-[0.85em]">max</code>로 고정하고, 역할 차이는 붙인 스킬로 만든다:</span>
+      <p class="mb-3 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
+        <span data-lang="en">With <code class="font-mono text-[0.875em]">pi-subagents</code> installed, the main agent can hand work to child agents that each start with a clean context. Pinning every gate to <code class="font-mono text-[0.875em]">zai/glm-5.3-flash</code> at thinking <code class="font-mono text-[0.875em]">max</code> keeps the whole pipeline on one subscription; skills define the role differences:</span>
+        <span data-lang="ko"><code class="font-mono text-[0.875em]">pi-subagents</code>를 깔면 주 에이전트가 깨끗한 컨텍스트의 자식 에이전트에게 일을 넘길 수 있다. 모든 관문을 <code class="font-mono text-[0.875em]">zai/glm-5.3-flash</code> · 사고 <code class="font-mono text-[0.875em]">max</code>로 고정하고, 역할 차이는 붙인 스킬로 만든다:</span>
       </p>
-      <div class="mb-3 flex items-stretch gap-2">
-        <code id="tip-subagents" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdSubagents}</code>
-        <CopyButton target="#tip-subagents" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-subagents" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdSubagents}</code>
+        <CopyButton target="#tip-subagents" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <p class="text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-        <span data-lang="en">The six gates are <code class="font-mono text-[0.85em]">specifier</code> → <code class="font-mono text-[0.85em]">coder</code> → <code class="font-mono text-[0.85em]">cleaner</code> → <code class="font-mono text-[0.85em]">sw-architect</code> ∥ <code class="font-mono text-[0.85em]">hardender</code> → <code class="font-mono text-[0.85em]">qa</code>. Then just say it in plain language: <em>"use reviewer to review this diff"</em>. If you later add a Claude or ChatGPT subscription, change one <code class="font-mono text-[0.85em]">model</code> line per gate — the rest of the config stays.</span>
-        <span data-lang="ko">여섯 관문은 <code class="font-mono text-[0.85em]">specifier</code> → <code class="font-mono text-[0.85em]">coder</code> → <code class="font-mono text-[0.85em]">cleaner</code> → <code class="font-mono text-[0.85em]">sw-architect</code> ∥ <code class="font-mono text-[0.85em]">hardender</code> → <code class="font-mono text-[0.85em]">qa</code> 순이다. 쓸 때는 그냥 말로 시키면 된다 — <em>"reviewer로 이 diff 리뷰해줘"</em>. 나중에 Claude나 ChatGPT 구독을 붙이면 관문마다 <code class="font-mono text-[0.85em]">model</code> 한 줄만 바꾸면 되고 나머지 설정은 그대로다.</span>
+      <p class="max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
+        <span data-lang="en">The six gates are <code class="font-mono text-[0.875em]">specifier</code> → <code class="font-mono text-[0.875em]">coder</code> → <code class="font-mono text-[0.875em]">cleaner</code> → <code class="font-mono text-[0.875em]">sw-architect</code> ∥ <code class="font-mono text-[0.875em]">hardender</code> → <code class="font-mono text-[0.875em]">qa</code>. Then just say it in plain language: <em>"use reviewer to review this diff"</em>. If you later add a Claude or ChatGPT subscription, change one <code class="font-mono text-[0.875em]">model</code> line per gate — the rest of the config stays.</span>
+        <span data-lang="ko">여섯 관문은 <code class="font-mono text-[0.875em]">specifier</code> → <code class="font-mono text-[0.875em]">coder</code> → <code class="font-mono text-[0.875em]">cleaner</code> → <code class="font-mono text-[0.875em]">sw-architect</code> ∥ <code class="font-mono text-[0.875em]">hardender</code> → <code class="font-mono text-[0.875em]">qa</code> 순이다. 쓸 때는 그냥 말로 시키면 된다 — <em>"reviewer로 이 diff 리뷰해줘"</em>. 나중에 Claude나 ChatGPT 구독을 붙이면 관문마다 <code class="font-mono text-[0.875em]">model</code> 한 줄만 바꾸면 되고 나머지 설정은 그대로다.</span>
       </p>
     </section>
 
     <!-- STEP 9 -->
     <section class="glass-panel rounded-2xl p-5 lg:p-6">
-      <div class="mb-2 flex items-baseline gap-2">
-        <span class="font-mono text-sm font-bold text-accent-700 dark:text-accent-400">STEP 9</span>
-        <h2 class="text-lg font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Permissions &amp; trust — skip the approval spam</span><span data-lang="ko">권한과 신뢰 — 승인 팝업 줄이기</span></h2>
+      <div class="mb-2 flex items-baseline gap-2.5">
+        <span class="font-mono text-sm font-bold tabular-nums text-accent-700 dark:text-accent-400">STEP 9</span>
+        <h2 class="text-xl font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Permissions &amp; trust — skip the approval spam</span><span data-lang="ko">권한과 신뢰 — 승인 팝업 줄이기</span></h2>
       </div>
-      <p class="mb-3 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-        <span data-lang="en">The permission package from STEP 7 reads <code class="font-mono text-[0.85em]">~/.pi/agent/extensions/pi-permission-system/config.json</code>. This policy lets ordinary work run uninterrupted, still asks before <code class="font-mono text-[0.85em]">rm</code> or <code class="font-mono text-[0.85em]">sudo</code>, hard-denies <code class="font-mono text-[0.85em]">rm -rf</code>, and blocks reads of <code class="font-mono text-[0.85em]">.env</code> files and <code class="font-mono text-[0.85em]">~/.ssh</code> across every tool at once:</span>
-        <span data-lang="ko">STEP 7의 권한 패키지는 <code class="font-mono text-[0.85em]">~/.pi/agent/extensions/pi-permission-system/config.json</code>을 읽는다. 아래 정책은 평범한 작업은 끊김 없이 통과시키되, <code class="font-mono text-[0.85em]">rm</code>·<code class="font-mono text-[0.85em]">sudo</code>는 물어보고, <code class="font-mono text-[0.85em]">rm -rf</code>는 아예 막고, <code class="font-mono text-[0.85em]">.env</code> 파일과 <code class="font-mono text-[0.85em]">~/.ssh</code> 읽기를 모든 도구에서 한꺼번에 차단한다:</span>
+      <p class="mb-3 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
+        <span data-lang="en">The permission package from STEP 7 reads <code class="font-mono text-[0.875em]">~/.pi/agent/extensions/pi-permission-system/config.json</code>. This policy lets ordinary work run uninterrupted, still asks before <code class="font-mono text-[0.875em]">rm</code> or <code class="font-mono text-[0.875em]">sudo</code>, hard-denies <code class="font-mono text-[0.875em]">rm -rf</code>, and blocks reads of <code class="font-mono text-[0.875em]">.env</code> files and <code class="font-mono text-[0.875em]">~/.ssh</code> across every tool at once:</span>
+        <span data-lang="ko">STEP 7의 권한 패키지는 <code class="font-mono text-[0.875em]">~/.pi/agent/extensions/pi-permission-system/config.json</code>을 읽는다. 아래 정책은 평범한 작업은 끊김 없이 통과시키되, <code class="font-mono text-[0.875em]">rm</code>·<code class="font-mono text-[0.875em]">sudo</code>는 물어보고, <code class="font-mono text-[0.875em]">rm -rf</code>는 아예 막고, <code class="font-mono text-[0.875em]">.env</code> 파일과 <code class="font-mono text-[0.875em]">~/.ssh</code> 읽기를 모든 도구에서 한꺼번에 차단한다:</span>
       </p>
-      <div class="mb-3 flex items-stretch gap-2">
-        <code id="tip-perms" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdPerms}</code>
-        <CopyButton target="#tip-perms" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-perms" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdPerms}</code>
+        <CopyButton target="#tip-perms" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <p class="mb-3 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
+      <p class="mb-3 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
         <span data-lang="en">Separately, pi asks whether to <em>trust</em> a project folder before it loads that project's settings, extensions, or skills. Set the fallback once, along with the interface options this setup uses:</span>
         <span data-lang="ko">이와 별개로, pi는 프로젝트 폴더의 설정·확장·스킬을 읽기 전에 그 폴더를 <em>신뢰</em>할지 물어본다. 그 기본 동작과 이 구성이 쓰는 화면 설정을 한 번에 정한다:</span>
       </p>
-      <div class="mb-3 flex items-stretch gap-2">
-        <code id="tip-ui" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdUi}</code>
-        <CopyButton target="#tip-ui" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-ui" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdUi}</code>
+        <CopyButton target="#tip-ui" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <p class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200">
-        <span data-lang="en">⚠ <code class="font-mono text-[0.85em]">defaultProjectTrust: "always"</code> means a repository you clone can load its own pi settings and run its own extensions without asking you first. That is fine for your own code; leave it at the <code class="font-mono text-[0.85em]">"ask"</code> default if you open other people's repositories. pi has no sandbox — every tool runs as your user account.</span>
-        <span data-lang="ko">⚠ <code class="font-mono text-[0.85em]">defaultProjectTrust: "always"</code>는 새로 클론한 저장소가 자기 pi 설정을 읽고 자기 확장을 실행하는 것을 <em>묻지 않고</em> 허용한다는 뜻이다. 내 코드만 다룬다면 괜찮지만, 남의 저장소를 자주 연다면 기본값 <code class="font-mono text-[0.85em]">"ask"</code>로 두라. pi에는 샌드박스가 없다 — 모든 도구는 당신 계정 권한으로 실행된다.</span>
+      <p class="rounded-lg border border-amber-600/35 bg-amber-500/10 px-3.5 py-2.5 text-sm leading-relaxed text-amber-900 dark:border-amber-400/35 dark:text-amber-200">
+        <span data-lang="en">⚠ <code class="font-mono text-[0.875em]">defaultProjectTrust: "always"</code> means a repository you clone can load its own pi settings and run its own extensions without asking you first. That is fine for your own code; leave it at the <code class="font-mono text-[0.875em]">"ask"</code> default if you open other people's repositories. pi has no sandbox — every tool runs as your user account.</span>
+        <span data-lang="ko">⚠ <code class="font-mono text-[0.875em]">defaultProjectTrust: "always"</code>는 새로 클론한 저장소가 자기 pi 설정을 읽고 자기 확장을 실행하는 것을 <em>묻지 않고</em> 허용한다는 뜻이다. 내 코드만 다룬다면 괜찮지만, 남의 저장소를 자주 연다면 기본값 <code class="font-mono text-[0.875em]">"ask"</code>로 두라. pi에는 샌드박스가 없다 — 모든 도구는 당신 계정 권한으로 실행된다.</span>
       </p>
     </section>
 
     <!-- STEP 10 -->
     <section class="glass-panel rounded-2xl p-5 lg:p-6">
-      <div class="mb-2 flex items-baseline gap-2">
-        <span class="font-mono text-sm font-bold text-accent-700 dark:text-accent-400">STEP 10</span>
-        <h2 class="text-lg font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Run it and talk</span><span data-lang="ko">실행하고 첫 대화</span></h2>
+      <div class="mb-2 flex items-baseline gap-2.5">
+        <span class="font-mono text-sm font-bold tabular-nums text-accent-700 dark:text-accent-400">STEP 10</span>
+        <h2 class="text-xl font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Run it and talk</span><span data-lang="ko">실행하고 첫 대화</span></h2>
       </div>
-      <div class="mb-3 flex items-stretch gap-2">
-        <code id="tip-run" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdRun}</code>
-        <CopyButton target="#tip-run" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-run" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdRun}</code>
+        <CopyButton target="#tip-run" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <p class="mb-3 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
+      <p class="mb-3 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
         <span data-lang="en">You are talking to the agent directly. Just write what you want, in Korean:</span>
         <span data-lang="ko">대화 상대는 에이전트 본인이다. 하고 싶은 일을 한국어로 그대로 쓰면 된다:</span>
       </p>
-      <div class="mb-3 flex items-stretch gap-2">
-        <code id="tip-first" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdFirst}</code>
-        <CopyButton target="#tip-first" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-first" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdFirst}</code>
+        <CopyButton target="#tip-first" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <ul class="list-disc space-y-1.5 pl-6 text-sm leading-relaxed text-ink-600 dark:text-ink-300 marker:text-accent-500">
-        <li><span data-lang="en"><code class="font-mono text-[0.85em]">/model</code> — switch model mid-session. Drop to <code class="font-mono text-[0.85em]">glm-5-turbo</code> for cheap bulk work.</span><span data-lang="ko"><code class="font-mono text-[0.85em]">/model</code> — 세션 도중 모델 변경. 양 많고 단순한 일은 값싼 <code class="font-mono text-[0.85em]">glm-5-turbo</code>로.</span></li>
-        <li><span data-lang="en"><code class="font-mono text-[0.85em]">pi -c</code> resumes the last session, <code class="font-mono text-[0.85em]">pi -r</code> picks one from a list.</span><span data-lang="ko"><code class="font-mono text-[0.85em]">pi -c</code>는 직전 세션 이어가기, <code class="font-mono text-[0.85em]">pi -r</code>는 목록에서 골라 이어가기.</span></li>
-        <li><span data-lang="en"><code class="font-mono text-[0.85em]">pi -p "…"</code> runs one prompt and exits — useful in scripts.</span><span data-lang="ko"><code class="font-mono text-[0.85em]">pi -p "…"</code>는 프롬프트 하나만 처리하고 종료한다 — 스크립트에 쓰기 좋다.</span></li>
-        <li><span data-lang="en">Put an <code class="font-mono text-[0.85em]">AGENTS.md</code> in the project root and pi loads it at startup as your standing project instructions.</span><span data-lang="ko">프로젝트 루트에 <code class="font-mono text-[0.85em]">AGENTS.md</code>를 두면 시작할 때 자동으로 읽어 프로젝트 상시 지시사항으로 삼는다.</span></li>
+      <ul class="max-w-[68ch] list-disc space-y-2 pl-6 text-base leading-[1.65] text-ink-600 dark:text-ink-300 marker:text-accent-600 dark:marker:text-accent-400">
+        <li><span data-lang="en"><code class="font-mono text-[0.875em]">/model</code> — switch model mid-session. Drop to <code class="font-mono text-[0.875em]">glm-5-turbo</code> for cheap bulk work.</span><span data-lang="ko"><code class="font-mono text-[0.875em]">/model</code> — 세션 도중 모델 변경. 양 많고 단순한 일은 값싼 <code class="font-mono text-[0.875em]">glm-5-turbo</code>로.</span></li>
+        <li><span data-lang="en"><code class="font-mono text-[0.875em]">pi -c</code> resumes the last session, <code class="font-mono text-[0.875em]">pi -r</code> picks one from a list.</span><span data-lang="ko"><code class="font-mono text-[0.875em]">pi -c</code>는 직전 세션 이어가기, <code class="font-mono text-[0.875em]">pi -r</code>는 목록에서 골라 이어가기.</span></li>
+        <li><span data-lang="en"><code class="font-mono text-[0.875em]">pi -p "…"</code> runs one prompt and exits — useful in scripts.</span><span data-lang="ko"><code class="font-mono text-[0.875em]">pi -p "…"</code>는 프롬프트 하나만 처리하고 종료한다 — 스크립트에 쓰기 좋다.</span></li>
+        <li><span data-lang="en">Put an <code class="font-mono text-[0.875em]">AGENTS.md</code> in the project root and pi loads it at startup as your standing project instructions.</span><span data-lang="ko">프로젝트 루트에 <code class="font-mono text-[0.875em]">AGENTS.md</code>를 두면 시작할 때 자동으로 읽어 프로젝트 상시 지시사항으로 삼는다.</span></li>
       </ul>
-      <p class="mt-3 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
+      <p class="mt-3 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
         <span data-lang="en">Want to try a risky config without touching your real one? Point pi at a throwaway directory:</span>
         <span data-lang="ko">지금 설정을 건드리지 않고 위험한 실험을 해보고 싶다면, pi가 볼 디렉터리 자체를 바꿔치면 된다:</span>
       </p>
-      <div class="mt-2 mb-3 flex items-stretch gap-2">
-        <code id="tip-safe" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdSafeTest}</code>
-        <CopyButton target="#tip-safe" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mt-2 mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-safe" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdSafeTest}</code>
+        <CopyButton target="#tip-safe" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <div class="flex items-stretch gap-2">
-        <code id="tip-update" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdUpdate}</code>
-        <CopyButton target="#tip-update" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-update" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdUpdate}</code>
+        <CopyButton target="#tip-update" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
     </section>
 
     <!-- STEP 11 -->
     <section class="glass-panel rounded-2xl p-5 lg:p-6">
-      <div class="mb-2 flex items-baseline gap-2">
-        <span class="font-mono text-sm font-bold text-accent-700 dark:text-accent-400">STEP 11</span>
-        <h2 class="text-lg font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Sync the full pi-setup</span><span data-lang="ko">pi-setup 전체 동기화</span></h2>
+      <div class="mb-2 flex items-baseline gap-2.5">
+        <span class="font-mono text-sm font-bold tabular-nums text-accent-700 dark:text-accent-400">STEP 11</span>
+        <h2 class="text-xl font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">Sync the full pi-setup</span><span data-lang="ko">pi-setup 전체 동기화</span></h2>
       </div>
-      <p class="mb-3 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-        <span data-lang="en"><code class="font-mono text-[0.85em]">cskwork/pi-setup-public</code> is the source of truth for settings, agents, skills, model declarations, and packages. Clone it once; later runs fast-forward the same checkout and rerun the idempotent installer.</span>
-        <span data-lang="ko"><code class="font-mono text-[0.85em]">cskwork/pi-setup-public</code>이 설정·에이전트·스킬·모델 선언·패키지의 정본이다. 한 번 클론한 뒤에는 같은 체크아웃을 fast-forward하고 멱등 설치기를 다시 실행하면 된다.</span>
+      <p class="mb-3 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
+        <span data-lang="en"><code class="font-mono text-[0.875em]">cskwork/pi-setup-public</code> is the source of truth for settings, agents, skills, model declarations, and packages. Clone it once; later runs fast-forward the same checkout and rerun the idempotent installer.</span>
+        <span data-lang="ko"><code class="font-mono text-[0.875em]">cskwork/pi-setup-public</code>이 설정·에이전트·스킬·모델 선언·패키지의 정본이다. 한 번 클론한 뒤에는 같은 체크아웃을 fast-forward하고 멱등 설치기를 다시 실행하면 된다.</span>
       </p>
-      <div class="mb-3 flex items-stretch gap-2">
-        <code id="tip-skills" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{cmdSkills}</code>
-        <CopyButton target="#tip-skills" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
+      <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <code id="tip-skills" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{cmdSkills}</code>
+        <CopyButton target="#tip-skills" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
       </div>
-      <p class="text-sm leading-relaxed text-ink-600 dark:text-ink-300">
+      <p class="max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
         <span data-lang="en">Prefer an agent to do this safely? Use the <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href={`${base}/prompts/agents-quick-onboarding/`}>one-shot pi setup prompt</a>. It preserves local changes, checks native image input, and reports anything that still needs a human.</span>
         <span data-lang="ko">에이전트에게 안전하게 맡기려면 <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href={`${base}/prompts/agents-quick-onboarding/`}>pi 온보딩 한 방 설치 프롬프트</a>를 쓴다. 로컬 수정을 보존하고, 네이티브 이미지 입력을 확인하며, 사람 손이 필요한 항목만 보고한다.</span>
       </p>
@@ -551,31 +554,31 @@ const cmdUpdate = `pi update --all     # pi 본체 + 패키지 + 모델 카탈�
 
     <!-- 왜 -->
     <section class="glass-panel rounded-2xl p-5 lg:p-6">
-      <h2 class="text-lg font-semibold text-ink-900 dark:text-ink-50">
+      <h2 class="text-xl font-semibold text-ink-900 dark:text-ink-50">
         <span data-lang="en">Why this setup?</span>
         <span data-lang="ko">왜 이 구성인가?</span>
       </h2>
-      <p class="mt-2 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
+      <p class="mt-2 max-w-[68ch] text-base leading-[1.65] text-ink-600 dark:text-ink-300">
         <span data-lang="en">pi ships no model and only four built-in tools. That is the point: every extra capability remains a decision you can inspect, change, or remove. GLM-5.3-Flash combines a 1,000,000-token context with native image input, so one Z.ai model handles repository-scale code and screenshots without a second vision path.</span>
         <span data-lang="ko">pi는 모델 없이 기본 도구 넷만 들고 나온다. 그래서 추가 기능이 전부 사용자가 읽고 바꾸고 뺄 수 있는 결정으로 남는다. GLM-5.3-Flash는 100만 토큰 컨텍스트와 네이티브 이미지 입력을 함께 제공해, 저장소 규모의 코드와 스크린샷을 별도 비전 경로 없이 한 모델로 다룬다.</span>
       </p>
-      <p class="mt-2 text-sm leading-relaxed text-ink-600 dark:text-ink-300">
-        <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href={`${base}/harnesses/pi/`}>pi 상세 →</a>
-        <span class="mx-2 text-ink-400">·</span>
-        <a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href={`${base}/configs/pi-setup/`}>pi-setup 상세 →</a>
+      <p class="mt-3 flex flex-wrap items-center gap-3 text-base">
+        <a class="inline-flex min-h-11 items-center text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href={`${base}/harnesses/pi/`}>pi 상세 →</a>
+        <span class="text-ink-500 dark:text-ink-400" aria-hidden="true">·</span>
+        <a class="inline-flex min-h-11 items-center text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href={`${base}/configs/pi-setup/`}>pi-setup 상세 →</a>
       </p>
     </section>
 
     <!-- 다른 하네스 -->
     <section class="glass-panel rounded-2xl p-5 lg:p-6">
-      <h2 class="text-lg font-semibold text-ink-900 dark:text-ink-50">
+      <h2 class="text-xl font-semibold text-ink-900 dark:text-ink-50">
         <span data-lang="en">Other harnesses</span>
         <span data-lang="ko">다른 하네스</span>
       </h2>
-      <ul class="mt-2 list-disc space-y-1.5 pl-6 text-sm leading-relaxed text-ink-600 dark:text-ink-300 marker:text-accent-500">
+      <ul class="mt-2 max-w-[68ch] list-disc space-y-2 pl-6 text-base leading-[1.65] text-ink-600 dark:text-ink-300 marker:text-accent-600 dark:marker:text-accent-400">
         <li>
-          <span data-lang="en"><a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href={`${base}/tips/opencode/`}>OpenCode 2 (<code class="font-mono text-[0.85em]">opencode2</code>) — full walkthrough</a>: the previous default. Same Z.ai key, LSP-aware editing, vision through Z.ai's MCP server instead of a pi package.</span>
-          <span data-lang="ko"><a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href={`${base}/tips/opencode/`}>OpenCode 2(<code class="font-mono text-[0.85em]">opencode2</code>) — 전체 안내</a>: 직전까지의 기본 구성. 같은 Z.ai 키를 쓰고, LSP로 코드를 이해하며, 이미지는 pi 패키지 대신 Z.ai의 MCP 서버로 읽는다.</span>
+          <span data-lang="en"><a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href={`${base}/tips/opencode/`}>OpenCode 2 (<code class="font-mono text-[0.875em]">opencode2</code>) — full walkthrough</a>: the previous default. Same Z.ai key, LSP-aware editing, vision through Z.ai's MCP server instead of a pi package.</span>
+          <span data-lang="ko"><a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href={`${base}/tips/opencode/`}>OpenCode 2(<code class="font-mono text-[0.875em]">opencode2</code>) — 전체 안내</a>: 직전까지의 기본 구성. 같은 Z.ai 키를 쓰고, LSP로 코드를 이해하며, 이미지는 pi 패키지 대신 Z.ai의 MCP 서버로 읽는다.</span>
         </li>
         <li>
           <span data-lang="en"><a class="text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2" href={`${base}/harnesses/prime-agent/`}>Prime Agent</a>: a pi fork whose only tool is a persistent IPython kernel, so Python variables survive across turns. macOS/Linux first.</span>
@@ -588,5 +591,6 @@ const cmdUpdate = `pi update --all     # pi 본체 + 패키지 + 모델 카탈�
       </ul>
     </section>
 
+  </div>
   </div>
 </BaseLayout>

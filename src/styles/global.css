@@ -7,41 +7,229 @@ html[lang='ko'] [data-lang='en'] {
   display: none !important;
 }
 
+/* ============================================================
+   CROSS-DOCUMENT VIEW TRANSITIONS & MOTION OPT-IN
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ============================================================
+   SEMANTIC TOKENS & NATIVE COLOR-SCHEME SYNC
+   <meta name="color-scheme" content="light dark | light | dark">
+   is reflected back into CSS color-scheme so light-dark(), system
+   colors, scrollbars, and form controls stay in sync without JS
+   class toggles.
+   ============================================================ */
+:root {
+  color-scheme: light dark;
+  scroll-padding-block-start: 4.5rem;
+
+  /* Raw light/dark pairs for fallback & light-dark() composition */
+  --canvas-light: #f7f9f8;
+  --canvas-dark: #070912;
+  --text-primary-light: #1a1f30;
+  --text-primary-dark: #eceef2;
+  --text-secondary-light: #3a4358;
+  --text-secondary-dark: #b1b8c4;
+  --text-muted-light: #525c70;
+  --text-muted-dark: #8f99ad;
+  --chrome-light: rgba(255, 255, 255, 0.78);
+  --chrome-dark: rgba(7, 9, 18, 0.72);
+  --border-subtle-light: rgba(26, 31, 48, 0.12);
+  --border-subtle-dark: rgba(255, 255, 255, 0.12);
+  --border-control-light: #707a8f;
+  --border-control-dark: #6c778f;
+  --accent-primary-light: #047857;
+  --accent-primary-dark: #34d399;
+  --accent-text-light: #047857;
+  --accent-text-dark: #6ee7b7;
+  --focus-ring-light: #047857;
+  --focus-ring-dark: #34d399;
+  --selection-bg-light: rgba(16, 185, 129, 0.24);
+  --selection-bg-dark: rgba(52, 211, 153, 0.28);
+  --scrollbar-thumb-light: #525c70;
+  --scrollbar-thumb-dark: #8f99ad;
+  --code-bg-light: #0e111c;
+  --code-bg-dark: #070912;
+  --tooltip-bg-light: #0e111c;
+  --tooltip-bg-dark: #eceef2;
+  --tooltip-fg-light: #f6f7f9;
+  --tooltip-fg-dark: #070912;
+  --tooltip-border-light: rgba(255, 255, 255, 0.14);
+  --tooltip-border-dark: rgba(14, 17, 28, 0.16);
+  --status-error-light: #b91c1c;
+  --status-error-dark: #f87171;
+
+  /* Default (light) values for browsers without light-dark() */
+  --surface-canvas: var(--canvas-light);
+  --text-primary: var(--text-primary-light);
+  --text-secondary: var(--text-secondary-light);
+  --text-muted: var(--text-muted-light);
+  --surface-chrome: var(--chrome-light);
+  --border-subtle: var(--border-subtle-light);
+  --border-control: var(--border-control-light);
+  --accent-primary: var(--accent-primary-light);
+  --accent-text: var(--accent-text-light);
+  --focus-ring: var(--focus-ring-light);
+  --selection-bg: var(--selection-bg-light);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+  --scrollbar-track: transparent;
+  --code-bg: var(--code-bg-light);
+  --surface-tooltip: var(--tooltip-bg-light);
+  --text-tooltip: var(--tooltip-fg-light);
+  --border-tooltip: var(--tooltip-border-light);
+  --status-error: var(--status-error-light);
+
+  accent-color: var(--accent-primary);
+  caret-color: var(--accent-text);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
+}
+
+/* Fallback for browsers without light-dark() support */
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) {
+    --surface-canvas: var(--canvas-dark);
+    --text-primary: var(--text-primary-dark);
+    --text-secondary: var(--text-secondary-dark);
+    --text-muted: var(--text-muted-dark);
+    --surface-chrome: var(--chrome-dark);
+    --border-subtle: var(--border-subtle-dark);
+    --border-control: var(--border-control-dark);
+    --accent-primary: var(--accent-primary-dark);
+    --accent-text: var(--accent-text-dark);
+    --focus-ring: var(--focus-ring-dark);
+    --selection-bg: var(--selection-bg-dark);
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+    --code-bg: var(--code-bg-dark);
+    --surface-tooltip: var(--tooltip-bg-dark);
+    --text-tooltip: var(--tooltip-fg-dark);
+    --border-tooltip: var(--tooltip-border-dark);
+    --status-error: var(--status-error-dark);
+  }
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  --surface-canvas: var(--canvas-dark);
+  --text-primary: var(--text-primary-dark);
+  --text-secondary: var(--text-secondary-dark);
+  --text-muted: var(--text-muted-dark);
+  --surface-chrome: var(--chrome-dark);
+  --border-subtle: var(--border-subtle-dark);
+  --border-control: var(--border-control-dark);
+  --accent-primary: var(--accent-primary-dark);
+  --accent-text: var(--accent-text-dark);
+  --focus-ring: var(--focus-ring-dark);
+  --selection-bg: var(--selection-bg-dark);
+  --scrollbar-thumb: var(--scrollbar-thumb-dark);
+  --code-bg: var(--code-bg-dark);
+  --surface-tooltip: var(--tooltip-bg-dark);
+  --text-tooltip: var(--tooltip-fg-dark);
+  --border-tooltip: var(--tooltip-border-dark);
+  --status-error: var(--status-error-dark);
+}
+
+/* Modern light-dark() tokens automatically follow computed color-scheme */
+@supports (color: light-dark(white, black)) {
+  :root {
+    --surface-canvas: light-dark(var(--canvas-light), var(--canvas-dark));
+    --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+    --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+    --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+    --surface-chrome: light-dark(var(--chrome-light), var(--chrome-dark));
+    --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+    --border-control: light-dark(var(--border-control-light), var(--border-control-dark));
+    --accent-primary: light-dark(var(--accent-primary-light), var(--accent-primary-dark));
+    --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+    --focus-ring: light-dark(var(--focus-ring-light), var(--focus-ring-dark));
+    --selection-bg: light-dark(var(--selection-bg-light), var(--selection-bg-dark));
+    --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+    --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+    --surface-tooltip: light-dark(var(--tooltip-bg-light), var(--tooltip-bg-dark));
+    --text-tooltip: light-dark(var(--tooltip-fg-light), var(--tooltip-fg-dark));
+    --border-tooltip: light-dark(var(--tooltip-border-light), var(--tooltip-border-dark));
+    --status-error: light-dark(var(--status-error-light), var(--status-error-dark));
+  }
+}
+
+/* Legacy WebKit scrollbar fallback only when standard scrollbar-color is unsupported */
+@supports not (scrollbar-color: auto) {
+  :root::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  :root::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+  }
+  :root::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
 
 /* ============================================================
    BASE
    ============================================================ */
 @layer base {
   html {
-    @apply text-ink-800;
+    color: var(--text-primary);
     font-feature-settings: 'cv11', 'ss01';
     -webkit-tap-highlight-color: transparent;
-    color-scheme: light;
-    caret-color: #047857;
   }
-  html.dark {
-    @apply text-ink-100;
-    color-scheme: dark;
-    caret-color: #6ee7b7;
+
+  body {
+    @apply font-sans antialiased relative;
+    background-color: var(--surface-canvas);
+    font-size: 1rem;
+    line-height: 1.6;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    text-align: start;
   }
-  /* Korean: break lines at word (어절) boundaries, never mid-syllable.
-     overflow-wrap keeps long Latin/URL tokens from overflowing their box. */
-  body { overflow-wrap: anywhere; }
+
+  /* Korean: generous line rhythm and never slanted italic on Hangul. */
   html[lang='ko'] body {
+    line-height: 1.65;
+  }
+  html[lang='ko'] em {
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  /* Long URLs and code strings wrap safely inside flex/grid items and tables
+     without causing ordinary prose words to break mid-word. */
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+
+  /* Balance unboxed headings and keep Hangul words intact across UI controls */
+  :where(h1, h2, h3, h4) {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  :where(button, nav a, summary) {
     word-break: keep-all;
     overflow-wrap: break-word;
   }
-  body {
-    @apply font-sans antialiased relative;
-    background-color: #f7f9f8;
+  :where(p, li) {
+    text-wrap: pretty;
   }
-  html.dark body {
-    background-color: #070912;
-  }
+
   /* Ambient corner glow + page wash as ONE fixed compositor layer.
-     Replaces background-attachment: fixed (which repaints the body bg on every
-     scroll frame, a known mobile jank source). Painting order: body bg-color ->
-     this negative-z layer -> content, so the visual is identical but composited. */
+     Replaces background-attachment: fixed (mobile scroll repaint jank). */
   body::before {
     content: '';
     position: fixed;
@@ -53,164 +241,287 @@ html[lang='ko'] [data-lang='en'] {
       radial-gradient(820px 560px at -8% 108%, rgba(45, 212, 191, 0.10), transparent 55%),
       linear-gradient(180deg, #f7f9f8 0%, #eef2f1 100%);
   }
-  html.dark body::before {
+
+  code,
+  pre {
+    @apply font-mono;
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--text-primary);
+  }
+
+  /* Outline-based keyboard focus indicator (survives Forced Colors Mode) */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+  }
+}
+
+/* Dark ambient wash synced to prefers-color-scheme and <meta name="color-scheme"> */
+@media (prefers-color-scheme: dark) {
+  html:not(:has(> head > meta[name='color-scheme'][content='light'])) body::before {
     background:
       radial-gradient(950px 540px at 92% -10%, rgba(16, 185, 129, 0.18), transparent 60%),
       radial-gradient(880px 580px at -8% 108%, rgba(20, 184, 166, 0.12), transparent 55%),
       linear-gradient(180deg, #060a0c 0%, #080d12 100%);
   }
-  code,
-  pre {
-    @apply font-mono;
+}
+html:has(> head > meta[name='color-scheme'][content='dark']) body::before {
+  background:
+    radial-gradient(950px 540px at 92% -10%, rgba(16, 185, 129, 0.18), transparent 60%),
+    radial-gradient(880px 580px at -8% 108%, rgba(20, 184, 166, 0.12), transparent 55%),
+    linear-gradient(180deg, #060a0c 0%, #080d12 100%);
+}
+
+/* ============================================================
+   TWO-STATE THEME TOGGLE VISIBILITY (NO-JS SAFE)
+   Hiding the inactive icon + sr-only label via display: none keeps
+   both visual icon and assistive-tech name synced automatically.
+   ============================================================ */
+.pc-theme-to-light {
+  display: none;
+}
+.pc-theme-to-dark {
+  display: inline-flex;
+}
+@media (prefers-color-scheme: dark) {
+  html:not(:has(> head > meta[name='color-scheme'][content='light'])) .pc-theme-to-light {
+    display: inline-flex;
   }
-  ::selection {
-    background: rgba(16, 185, 129, 0.28);
+  html:not(:has(> head > meta[name='color-scheme'][content='light'])) .pc-theme-to-dark {
+    display: none;
   }
-  /* Visible keyboard focus on every interactive surface */
-  :focus-visible {
-    @apply outline-none ring-2 ring-accent-600 dark:ring-accent-400 ring-offset-2 ring-offset-white dark:ring-offset-ink-950;
-    border-radius: 0.375rem;
-  }
-  /* Thin, on-brand scrollbar */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(120, 134, 154, 0.4) transparent;
-  }
+}
+html:has(> head > meta[name='color-scheme'][content='dark']) .pc-theme-to-light {
+  display: inline-flex;
+}
+html:has(> head > meta[name='color-scheme'][content='dark']) .pc-theme-to-dark {
+  display: none;
 }
 
 /* ============================================================
    CATEGORY HUES — wayfinding tint per category.
    PLAIN top-level CSS, NOT @layer base: Tailwind 3 tree-shakes
    custom-property-only single-class rules out of @layer base.
-   Set `cat-<key>` on a container; children inherit the vars.
-   --cat      : mid tone for fills / icons
-   --cat-text : legible text tone (darker in light, lighter in dark)
-   --cat-soft : translucent fill for chips / icon tiles
-   --cat-line : translucent border
    ============================================================ */
-.cat-prompts   { --cat: #0ea5e9; --cat-text: #0369a1; }
-.cat-skills    { --cat: #8b5cf6; --cat-text: #6d28d9; } /* taste-ok: category wayfinding hue, brand accent stays emerald */
-.cat-plugins   { --cat: #d946ef; --cat-text: #a21caf; }
-.cat-harnesses { --cat: #f59e0b; --cat-text: #b45309; }
-.cat-hooks     { --cat: #f43f5e; --cat-text: #be123c; }
-.cat-configs   { --cat: #14b8a6; --cat-text: #0f766e; }
-.cat-mcps      { --cat: #6366f1; --cat-text: #4338ca; } /* taste-ok: category wayfinding hue, brand accent stays emerald */
-.cat-tools     { --cat: #3b82f6; --cat-text: #1d4ed8; }
-.cat-apps      { --cat: #10b981; --cat-text: #047857; }
+.cat-prompts   { --cat: #0ea5e9; --cat-text-light: #0369a1; --cat-text-dark: #38bdf8; }
+.cat-skills    { --cat: #8b5cf6; --cat-text-light: #6d28d9; --cat-text-dark: #a78bfa; }
+.cat-plugins   { --cat: #d946ef; --cat-text-light: #a21caf; --cat-text-dark: #e879f9; }
+.cat-harnesses { --cat: #f59e0b; --cat-text-light: #b45309; --cat-text-dark: #fbbf24; }
+.cat-hooks     { --cat: #f43f5e; --cat-text-light: #be123c; --cat-text-dark: #fb7185; }
+.cat-configs   { --cat: #14b8a6; --cat-text-light: #0f766e; --cat-text-dark: #2dd4bf; }
+.cat-mcps      { --cat: #6366f1; --cat-text-light: #4338ca; --cat-text-dark: #818cf8; }
+.cat-tools     { --cat: #3b82f6; --cat-text-light: #1d4ed8; --cat-text-dark: #60a5fa; }
+.cat-apps      { --cat: #10b981; --cat-text-light: #047857; --cat-text-dark: #34d399; }
 
-.dark .cat-prompts   { --cat-text: #38bdf8; }
-.dark .cat-skills    { --cat-text: #a78bfa; } /* taste-ok: category wayfinding hue */
-.dark .cat-plugins   { --cat-text: #e879f9; }
-.dark .cat-harnesses { --cat-text: #fbbf24; }
-.dark .cat-hooks     { --cat-text: #fb7185; }
-.dark .cat-configs   { --cat-text: #2dd4bf; }
-.dark .cat-mcps      { --cat-text: #818cf8; } /* taste-ok: category wayfinding hue */
-.dark .cat-tools     { --cat-text: #60a5fa; }
-.dark .cat-apps      { --cat-text: #34d399; }
-
-/* derive soft/line only on the hue classes (where --cat is defined) */
 .cat-prompts, .cat-skills, .cat-plugins, .cat-harnesses,
 .cat-hooks, .cat-configs, .cat-mcps, .cat-tools, .cat-apps {
-  --cat-soft: color-mix(in srgb, var(--cat) 14%, transparent);
-  --cat-line: color-mix(in srgb, var(--cat) 32%, transparent);
+  --cat-text: var(--cat-text-light);
+  --cat-soft: color-mix(in oklab, var(--cat) 14%, transparent);
+  --cat-line: color-mix(in oklab, var(--cat) 34%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(:has(> head > meta[name='color-scheme'][content='light'])) :is(
+    .cat-prompts, .cat-skills, .cat-plugins, .cat-harnesses,
+    .cat-hooks, .cat-configs, .cat-mcps, .cat-tools, .cat-apps
+  ) {
+    --cat-text: var(--cat-text-dark);
+  }
+}
+
+html:has(> head > meta[name='color-scheme'][content='dark']) :is(
+  .cat-prompts, .cat-skills, .cat-plugins, .cat-harnesses,
+  .cat-hooks, .cat-configs, .cat-mcps, .cat-tools, .cat-apps
+) {
+  --cat-text: var(--cat-text-dark);
+}
+
+@supports (color: light-dark(white, black)) {
+  .cat-prompts, .cat-skills, .cat-plugins, .cat-harnesses,
+  .cat-hooks, .cat-configs, .cat-mcps, .cat-tools, .cat-apps {
+    --cat-text: light-dark(var(--cat-text-light), var(--cat-text-dark));
+  }
 }
 
 /* ============================================================
    COMPONENTS
    ============================================================ */
 @layer components {
+  /* --- Sticky Header Chrome (translucent glass strictly on sticky chrome) --- */
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 40;
+    border-block-end: 1px solid var(--border-subtle);
+    background-color: var(--surface-chrome);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    backdrop-filter: saturate(180%) blur(16px);
+    box-shadow: 0 2px 12px -6px rgba(15, 20, 40, 0.12);
+  }
+
   /* --- Surfaces ---------------------------------------------------------- */
   .glass-panel {
-    @apply bg-white/90 dark:bg-ink-900/90
-           border border-ink-200/70 dark:border-white/10
-           shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_10px_30px_-16px_rgba(15,20,40,0.22)]
+    @apply bg-white/95 dark:bg-ink-900/95
+           border border-ink-200/80 dark:border-white/10
+           shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_10px_30px_-16px_rgba(15,20,40,0.20)]
            dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_10px_30px_-16px_rgba(0,0,0,0.6)];
   }
   .glass-card {
-    @apply relative bg-white/95 dark:bg-ink-900/90
+    @apply relative bg-white/95 dark:bg-ink-900/95
            border border-ink-200/80 dark:border-white/10
-           shadow-[0_1px_0_rgba(255,255,255,0.55)_inset,0_6px_18px_-12px_rgba(15,20,40,0.2)]
+           shadow-[0_1px_0_rgba(255,255,255,0.55)_inset,0_6px_18px_-12px_rgba(15,20,40,0.18)]
            dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_6px_18px_-12px_rgba(0,0,0,0.55)]
-           transition-[transform,box-shadow,border-color,background-color] duration-200;
+           transition-[border-color,background-color,box-shadow] duration-150;
   }
   .glass-card:hover,
   .glass-card:focus-within {
-    @apply -translate-y-0.5 bg-white dark:bg-ink-900
-           shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_18px_38px_-20px_rgba(16,40,34,0.28)];
-    border-color: var(--cat-line, theme('colors.accent.500/0.6'));
+    @apply bg-white dark:bg-ink-900
+           shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_18px_38px_-20px_rgba(16,40,34,0.26)];
+    border-color: var(--cat-line, var(--accent-primary));
   }
-  /* Category-hued 2px top edge: at-a-glance wayfinding on the catalog grid.
-     Uses the existing --cat hue (never the emerald accent); only opacity
-     shifts on hover/focus, so it is motion-safe. Scoped to .glass-card that
-     carries a cat-<key> class, so the bare .glass-card nav cards stay clean. */
+  @media (prefers-reduced-motion: no-preference) {
+    .glass-card {
+      transition-property: transform, box-shadow, border-color, background-color;
+      transition-duration: 180ms;
+    }
+    .glass-card:hover,
+    .glass-card:focus-within {
+      transform: translateY(-2px);
+    }
+  }
+  /* Category-hued 2px top edge: at-a-glance wayfinding on the catalog grid. */
   .glass-card[class*='cat-']::before {
     content: '';
     position: absolute;
-    inset: 0 0 auto 0;
-    height: 2px;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 2px;
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
     background: var(--cat);
-    opacity: 0.4;
-    transition: opacity 0.2s ease;
+    opacity: 0.45;
+    transition: opacity 150ms ease;
     pointer-events: none;
   }
   .glass-card[class*='cat-']:hover::before,
   .glass-card[class*='cat-']:focus-within::before {
-    opacity: 0.8;
+    opacity: 0.85;
   }
   .glass-chip {
-    @apply bg-white/60 dark:bg-ink-800/55
-           border border-white/55 dark:border-white/10
-           text-ink-600 dark:text-ink-200;
+    @apply bg-ink-50/90 dark:bg-ink-800/75
+           border border-ink-200/80 dark:border-white/15
+           text-ink-700 dark:text-ink-200;
   }
   .glass-input {
-    @apply bg-white dark:bg-ink-900/90
-           border border-ink-200/80 dark:border-white/10
+    @apply bg-white dark:bg-ink-900
            text-ink-800 dark:text-ink-100
            placeholder:text-ink-500 dark:placeholder:text-ink-400
-           focus:bg-white/95 dark:focus:bg-ink-900/85
-           focus:border-accent-500/70 focus:ring-2 focus:ring-accent-500/30
-           outline-none transition-colors;
+           focus:bg-white dark:focus:bg-ink-900
+           transition-colors duration-150;
+    border: 1px solid var(--border-control);
+    min-block-size: 3rem;
+  }
+  .glass-input:focus-visible {
+    border-color: var(--accent-primary);
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 
-  /* --- Buttons ----------------------------------------------------------- */
+  /* --- Buttons (44px min interactive target, 48px primary CTA) ----------- */
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-lg font-medium
-           transition-[transform,background-color,border-color,box-shadow] duration-150
+           transition-[background-color,border-color,box-shadow,color] duration-150
            disabled:opacity-50 disabled:pointer-events-none;
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
   }
-  .btn:active {
-    @apply translate-y-px;
+  @media (prefers-reduced-motion: no-preference) {
+    .btn {
+      transition-property: transform, background-color, border-color, box-shadow, color;
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
   }
   .btn-primary {
-    @apply bg-accent-500 text-ink-950 hover:bg-accent-400
-           shadow-[0_10px_26px_-14px_rgba(16,185,129,0.5)];
+    @apply bg-accent-700 text-white hover:bg-accent-800
+           dark:bg-accent-500 dark:text-ink-950 dark:hover:bg-accent-400
+           font-semibold
+           shadow-[0_10px_26px_-14px_rgba(4,120,87,0.55)];
+    min-block-size: 3rem;
   }
   .btn-ghost {
-    @apply border border-ink-200/80 dark:border-white/15
-           bg-white/60 dark:bg-ink-900/50 text-ink-700 dark:text-ink-200
-           hover:bg-white/90 dark:hover:bg-ink-800/70 hover:border-accent-500/50;
+    @apply bg-white/85 dark:bg-ink-900/75 text-ink-700 dark:text-ink-200
+           hover:bg-white dark:hover:bg-ink-800/80 hover:border-accent-700/60 dark:hover:border-accent-400/60;
+    border: 1px solid var(--border-control);
   }
 
-  /* --- Copy CTA (in-prose glass panel) ----------------------------------- */
-  /* The site's one core action is "copy the raw text". Inside a long entry the
-     header button scrolls away, so an entry can drop this panel right where the
-     reader is told to paste. Same delegated .pc-copy handler, same #pc-rawtext
-     target — only the emphasis differs. */
-  .copy-cta {
-    @apply relative my-6 overflow-hidden rounded-2xl p-4 sm:p-5
-           bg-white/70 dark:bg-ink-900/50
-           border border-accent-500/35 dark:border-accent-400/25
-           shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_18px_44px_-24px_rgba(16,185,129,0.55)]
-           dark:shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_18px_44px_-24px_rgba(16,185,129,0.4)];
+  /* --- Copy button wrapper & live-region status bubble ------------------- */
+  .pc-copy-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
   }
-  /* Soft emerald bloom behind the glass — the only decorative layer, so it stays
-     pointer-events-none and never sits above the button. */
+  .pc-copy-tip {
+    position: absolute;
+    inset-block-end: calc(100% + 0.5rem);
+    inset-inline-end: 0;
+    z-index: 30;
+    pointer-events: none;
+    white-space: nowrap;
+    border-radius: 0.5rem;
+    padding-block: 0.3rem;
+    padding-inline: 0.65rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    background-color: var(--surface-tooltip);
+    color: var(--text-tooltip);
+    border: 1px solid var(--border-tooltip);
+    box-shadow: 0 8px 24px -10px rgba(7, 9, 18, 0.45);
+    opacity: 0;
+    transition: opacity 100ms ease-out;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pc-copy-tip {
+      transform: translateY(4px);
+      transition: opacity 150ms ease-out, transform 150ms ease-out;
+    }
+  }
+  .pc-copy-wrap:has(.pc-copy[data-copied]) .pc-copy-tip,
+  .pc-copy-wrap:has(.pc-copy[data-failed]) .pc-copy-tip {
+    opacity: 1;
+    transform: none;
+  }
+  .pc-copy-wrap:has(.pc-copy[data-failed]) .pc-copy-tip {
+    background-color: var(--status-error);
+    color: #ffffff;
+    border-color: var(--status-error);
+  }
+  .pc-copy[data-failed] {
+    border-color: var(--status-error);
+  }
+
+  /* --- Copy CTA (in-prose highlight panel) ------------------------------- */
+  .copy-cta {
+    @apply relative my-6 rounded-2xl p-4 sm:p-5
+           bg-white/90 dark:bg-ink-900/75
+           border border-accent-600/40 dark:border-accent-400/30
+           shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_18px_44px_-24px_rgba(16,185,129,0.45)]
+           dark:shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_18px_44px_-24px_rgba(16,185,129,0.35)];
+  }
   .copy-cta::before {
     content: '';
     position: absolute;
-    inset: -40% -10% auto -10%;
-    height: 160%;
-    background: radial-gradient(60% 50% at 20% 0%, rgba(16, 185, 129, 0.22), transparent 70%);
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(60% 70% at 15% 0%, rgba(16, 185, 129, 0.16), transparent 70%);
     pointer-events: none;
   }
   .copy-cta > * {
@@ -220,24 +531,22 @@ html[lang='ko'] [data-lang='en'] {
     @apply flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between;
   }
   .copy-cta__title {
-    @apply text-[0.95rem] font-semibold text-ink-900 dark:text-ink-50;
+    @apply text-base font-semibold text-ink-900 dark:text-ink-50;
   }
   .copy-cta__sub {
-    @apply mt-1 text-[0.8rem] leading-relaxed text-ink-600 dark:text-ink-300;
+    @apply mt-1 text-sm leading-relaxed text-ink-600 dark:text-ink-300;
   }
   .copy-cta__btn {
-    @apply w-full shrink-0 px-5 py-2.5 text-[0.95rem] sm:w-auto
-           ring-2 ring-accent-500/25 ring-offset-2 ring-offset-white
-           dark:ring-offset-ink-900;
+    @apply w-full shrink-0 px-5 py-2.5 text-base sm:w-auto;
   }
   .copy-cta__btn svg {
     @apply h-4 w-4;
   }
 
-  /* --- Category chip (label + dot) -------------------------------------- */
+  /* --- Category chip (label + icon, >= 14px floor) ----------------------- */
   .cat-chip {
-    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5
-           text-[0.7rem] font-medium font-mono;
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1
+           text-sm font-medium font-mono;
     color: var(--cat-text);
     background: var(--cat-soft);
     border: 1px solid var(--cat-line);
@@ -249,68 +558,97 @@ html[lang='ko'] [data-lang='en'] {
     border: 1px solid var(--cat-line);
   }
 
-  /* --- kbd hint ---------------------------------------------------------- */
-  .pc-kbd {
-    @apply inline-flex items-center justify-center min-w-[1.4rem] h-[1.4rem] px-1
-           rounded border border-ink-300/70 dark:border-white/15
-           bg-white/70 dark:bg-ink-800/70 font-mono text-[0.7rem]
-           text-ink-500 dark:text-ink-300 shadow-[0_1px_0_rgba(0,0,0,0.06)];
-  }
-
   /* --- Terminal block (brand motif: hero command demo) ------------------ */
   .pc-term {
     @apply rounded-xl overflow-hidden border border-ink-800/80
-           bg-ink-950 text-ink-100 font-mono text-[0.82rem] leading-relaxed
+           bg-ink-950 text-ink-100 font-mono text-sm leading-relaxed
            shadow-[0_20px_50px_-24px_rgba(0,0,0,0.65)];
   }
   .pc-term-bar {
-    @apply flex items-center gap-1.5 px-3 py-2 border-b border-white/10 bg-white/[0.03];
+    @apply flex items-center gap-1.5 px-3 py-2.5 border-b border-white/10 bg-white/[0.03];
   }
   .pc-term-dot {
     @apply h-2.5 w-2.5 rounded-full;
   }
 
-  /* --- Prose (detail-page body) ----------------------------------------- */
+  /* --- Prose (detail-page body, >= 17px readable body copy) -------------- */
   .prose-pc {
-    @apply max-w-none leading-relaxed text-ink-700 dark:text-ink-200;
-    line-height: 1.8;
+    @apply max-w-none text-ink-700 dark:text-ink-200;
+    font-size: 1.0625rem;
+    line-height: 1.75;
   }
-  .prose-pc h2 { @apply text-xl font-semibold mt-10 mb-3 pb-2 border-b border-ink-200/70 dark:border-ink-800/70 text-ink-900 dark:text-ink-50 scroll-mt-24; }
-  .prose-pc h3 { @apply text-lg font-semibold mt-7 mb-2 text-ink-900 dark:text-ink-50; }
-  .prose-pc h4 { @apply text-base font-semibold mt-6 mb-2 text-ink-800 dark:text-ink-100; }
-  .prose-pc p  { @apply my-3; max-width: 72ch; }
-  .prose-pc > :first-child { margin-top: 0; }
-  .prose-pc img { max-width: 100%; height: auto; }
-  .prose-pc pre:focus-visible { outline: 2px solid #10b981; outline-offset: 3px; }
-  .prose-pc ul { @apply list-disc pl-6 my-3 space-y-1.5; }
-  .prose-pc ol { @apply list-decimal pl-6 my-3 space-y-1.5; }
-  .prose-pc li { @apply marker:text-accent-500; }
-  .prose-pc a  { @apply text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2 decoration-accent-500/40 hover:decoration-accent-500; }
-  .prose-pc strong { @apply text-ink-900 dark:text-ink-50 font-semibold; }
-  .prose-pc blockquote { @apply border-l border-ink-300 pl-4 my-4 text-ink-600 dark:border-ink-700 dark:text-ink-300; }
-  .prose-pc table { @apply block w-full overflow-x-auto border-collapse my-4 text-sm; }
-  .prose-pc th, .prose-pc td { @apply border border-ink-200/70 dark:border-ink-800/70 px-3 py-2 text-left align-top; }
-  .prose-pc th { @apply bg-ink-50/80 dark:bg-ink-900/70 font-semibold text-ink-800 dark:text-ink-100; }
+  .prose-pc h2 {
+    @apply text-xl font-bold mt-10 mb-3 pb-2 border-b border-ink-200/70 dark:border-ink-800/70 text-ink-900 dark:text-ink-50 scroll-mt-24;
+  }
+  .prose-pc h3 {
+    @apply text-lg font-semibold mt-7 mb-2 text-ink-900 dark:text-ink-50;
+  }
+  .prose-pc h4 {
+    @apply text-base font-semibold mt-6 mb-2 text-ink-800 dark:text-ink-100;
+  }
+  .prose-pc p {
+    @apply my-3;
+    max-inline-size: 70ch;
+  }
+  .prose-pc > :first-child {
+    margin-block-start: 0;
+  }
+  .prose-pc img {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+  .prose-pc ul {
+    @apply list-disc pl-6 my-3 space-y-1.5;
+    max-inline-size: 70ch;
+  }
+  .prose-pc ol {
+    @apply list-decimal pl-6 my-3 space-y-1.5;
+    max-inline-size: 70ch;
+  }
+  .prose-pc li {
+    @apply marker:text-accent-600 dark:marker:text-accent-400;
+  }
+  .prose-pc a {
+    @apply text-accent-700 dark:text-accent-400 font-medium underline underline-offset-2 decoration-accent-600/50 hover:decoration-accent-600 dark:decoration-accent-400/50 dark:hover:decoration-accent-400;
+  }
+  .prose-pc strong {
+    @apply text-ink-900 dark:text-ink-50 font-semibold;
+  }
+  .prose-pc blockquote {
+    @apply border-l-2 border-ink-300 pl-4 my-4 text-ink-600 dark:border-ink-700 dark:text-ink-300;
+    max-inline-size: 68ch;
+  }
+  .prose-pc table {
+    @apply block w-full overflow-x-auto border-collapse my-4 text-sm;
+  }
+  .prose-pc th,
+  .prose-pc td {
+    @apply border border-ink-200/70 dark:border-ink-800/70 px-3 py-2 text-left align-top;
+  }
+  .prose-pc th {
+    @apply bg-ink-50/80 dark:bg-ink-900/70 font-semibold text-ink-800 dark:text-ink-100;
+  }
   .prose-pc :not(pre) > code {
-    @apply rounded bg-ink-100/90 dark:bg-ink-800/80 px-1.5 py-0.5 text-[0.85em] text-accent-700 dark:text-accent-300;
+    @apply rounded bg-ink-100/90 dark:bg-ink-800/80 px-1.5 py-0.5 text-[0.875em] text-accent-800 dark:text-accent-300;
   }
   .prose-pc pre {
-    @apply rounded-xl p-4 overflow-x-auto text-sm my-4 border border-ink-800/70;
+    @apply rounded-xl p-4 overflow-x-auto text-sm leading-relaxed my-4 border border-ink-800/70;
   }
-  .prose-pc hr { @apply my-8 border-ink-200/70 dark:border-ink-800/70; }
+  .prose-pc hr {
+    @apply my-8 border-ink-200/70 dark:border-ink-800/70;
+  }
 
-  /* --- Inline term tooltip: hover/focus gloss on dotted-underline terms.
-         Keep .tip out of overflow containers (tables) — the bubble clips. --- */
+  /* --- Inline term tooltip (hover + keyboard focus, >= 14px floor) ------- */
   .tip {
-    @apply relative cursor-help border-b border-dotted border-accent-500/70;
+    @apply relative cursor-help border-b border-dotted border-accent-600/70 dark:border-accent-400/70;
   }
   .tip::after {
     content: attr(data-tip);
-    @apply pointer-events-none absolute left-1/2 z-40 rounded-lg border border-ink-700/60 bg-ink-950 px-3 py-2 text-[0.78rem] font-normal leading-snug text-ink-100 opacity-0 shadow-xl transition-opacity duration-150;
-    bottom: calc(100% + 0.45rem);
+    @apply pointer-events-none absolute left-1/2 z-40 rounded-lg border border-ink-700/60 bg-ink-950 px-3 py-2 text-sm font-normal leading-snug text-ink-100 opacity-0 shadow-xl transition-opacity duration-150;
+    inset-block-end: calc(100% + 0.45rem);
     transform: translateX(-50%);
-    width: max-content;
-    max-width: min(20rem, 78vw);
+    inline-size: max-content;
+    max-inline-size: min(22rem, 80vw);
     white-space: normal;
   }
   .tip:hover::after,
@@ -323,112 +661,353 @@ html[lang='ko'] [data-lang='en'] {
     @apply my-4 rounded-xl border border-ink-200/70 bg-ink-50/50 px-4 py-3 dark:border-ink-800/70 dark:bg-ink-900/40;
   }
   .prose-pc summary {
-    @apply cursor-pointer select-none font-medium text-ink-800 dark:text-ink-100;
+    @apply flex min-h-11 cursor-pointer items-center font-medium text-ink-800 dark:text-ink-100;
   }
   .prose-pc details[open] > summary {
     @apply mb-2;
   }
 
+  /* --- Full-width Workspace Shell (em-based breakpoint for 200% zoom) ---- */
+  .site-shell {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+  }
+  .site-main {
+    container: main / inline-size;
+    min-inline-size: 0;
+    flex: 1 1 auto;
+    padding-inline: 1rem;
+    padding-block: 1.5rem;
+  }
+  .site-main:focus {
+    outline: none;
+  }
+  .reading-column {
+    max-inline-size: 68rem;
+  }
 
+  /* --- Sidebar Navigation ------------------------------------------------ */
+  .site-sidebar {
+    inline-size: 100%;
+    border-block-end: 1px solid var(--border-subtle);
+    padding-inline: 1rem;
+    padding-block: 0.75rem;
+    background-color: var(--surface-chrome);
+  }
+  .nav-toggle {
+    @apply mt-2 hidden min-h-11 w-full items-center justify-between rounded-lg px-2 text-base font-medium text-ink-700 dark:text-ink-200;
+  }
+  .site-sidebar.is-enhanced .nav-toggle {
+    display: flex;
+  }
+  .site-sidebar.is-enhanced #pc-nav-body:not(.is-open) {
+    display: none;
+  }
+  .nav-home {
+    @apply mb-3 flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-[0.9375rem] font-medium text-ink-700 transition-colors hover:bg-white/80 dark:text-ink-200 dark:hover:bg-white/5;
+  }
+  .is-current,
+  [aria-current='page'].nav-home,
+  [aria-current='page'].nav-entry {
+    @apply bg-accent-500/15 font-semibold text-accent-800 dark:text-accent-300;
+    box-shadow: inset 3px 0 0 var(--accent-primary);
+  }
+  .nav-category summary {
+    @apply flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-lg px-2 text-[0.9375rem] text-ink-700 transition-colors hover:bg-white/80 dark:text-ink-200 dark:hover:bg-white/5;
+  }
+  .nav-category summary::-webkit-details-marker {
+    display: none;
+  }
+  .nav-category[open] .nav-category-chevron {
+    transform: rotate(90deg);
+  }
+  .nav-entries {
+    @apply mb-3 ms-5 border-l border-ink-200 ps-2 dark:border-white/10;
+  }
+  .nav-entry {
+    @apply flex min-h-11 items-center rounded-md px-2.5 py-2 text-sm leading-snug text-ink-600 transition-colors hover:bg-white/80 hover:text-accent-800 dark:text-ink-300 dark:hover:bg-white/5 dark:hover:text-accent-300;
+  }
+  .sidebar-help {
+    @apply mt-6 space-y-1 border-t border-ink-200/70 pt-4 text-sm text-ink-600 dark:border-white/10 dark:text-ink-300;
+  }
+  .sidebar-help a {
+    @apply flex min-h-11 items-center rounded-md px-3 py-2 hover:text-accent-800 dark:hover:text-accent-300;
+  }
+
+  /* --- Catalog Toolbar, Shortcuts & Responsive Auto-Fill Grid ------------ */
+  .catalog-toolbar {
+    @apply mb-8;
+  }
+  .catalog-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    flex-wrap: balance;
+    gap: 0.5rem;
+    margin-block-start: 0.75rem;
+  }
+  .catalog-shortcut {
+    @apply inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-200/90 bg-white/80 px-3.5 py-2 text-sm font-medium text-ink-700 transition-colors hover:border-accent-700/60 hover:bg-white dark:border-white/15 dark:bg-ink-900/70 dark:text-ink-200 dark:hover:border-accent-400/60;
+  }
+  .catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  /* --- Container-Aware Catalog Card (stretched link pattern) ------------- */
+  .catalog-card {
+    container: card / inline-size;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    border-radius: 0.75rem;
+  }
+  .catalog-card .card-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    padding: 1.25rem;
+  }
+  .catalog-card .card-summary {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-clamp: 2;
+    overflow: clip;
+  }
+  .catalog-card .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    flex-wrap: balance;
+    gap: 0.375rem;
+    margin-block-start: auto;
+    padding-block-start: 0.75rem;
+  }
+  .catalog-card a.card-link {
+    text-decoration: none;
+    color: inherit;
+  }
+  .catalog-card a.card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .catalog-card a.card-link:focus-visible {
+    outline: none;
+  }
+  .catalog-card:has(a.card-link:focus-visible) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .catalog-card:has(a.card-link) a:not(.card-link),
+  .catalog-card:has(a.card-link) button {
+    position: relative;
+    z-index: 1;
+  }
+  .card-source {
+    min-block-size: 2.75rem;
+  }
+  .card-tag {
+    @apply rounded-md bg-ink-100/80 px-2 py-0.5 text-sm text-ink-600 dark:bg-white/10 dark:text-ink-200;
+  }
+
+  /* --- Hero Grid (container-query breakpoint so 200% text zoom collapses cleanly) --- */
+  .home-intro {
+    display: grid;
+    align-items: center;
+    gap: 1.5rem;
+    max-inline-size: 84rem;
+    padding-block-start: 0.5rem;
+    padding-block-end: 2rem;
+  }
+  .home-intro-term {
+    display: none;
+    inline-size: 100%;
+    max-inline-size: 34rem;
+    justify-self: end;
+  }
+}
+
+/* Container query adaptations for catalog cards */
+@container card (inline-size < 18em) {
+  .catalog-card .card-body {
+    padding: 1rem;
+  }
+  .catalog-card .card-header-row {
+    gap: 0.5rem;
+  }
+}
+
+@container card (inline-size >= 24em) {
+  .catalog-card .card-body {
+    padding: 1.5rem;
+  }
+}
+
+/* Container query for Hero 2-column layout: em tracks actual computed font size,
+   so 200% text zoom automatically collapses the decorative terminal card cleanly. */
+@container main (inline-size >= 58em) {
+  .home-intro {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 2rem;
+    padding-block-start: 1.25rem;
+    padding-block-end: 2.5rem;
+  }
+  .home-intro-term {
+    display: block;
+  }
+}
+
+/* Text-size-aware desktop layout breakpoint (64em = 1024px at 16px, 2048px at 32px zoom) */
+@media (min-width: 64em) {
+  .site-shell {
+    flex-direction: row;
+  }
+  .site-sidebar {
+    position: sticky;
+    inset-block-start: 3.75rem;
+    max-block-size: calc(100dvh - 3.75rem);
+    inline-size: min(17rem, 24vw);
+    flex-shrink: 0;
+    align-self: flex-start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--border-subtle);
+    padding-inline: 1rem;
+    padding-block: 1.5rem;
+    background-color: transparent;
+  }
+  .site-sidebar.is-enhanced .nav-toggle {
+    display: none;
+  }
+  .site-sidebar.is-enhanced #pc-nav-body:not(.is-open) {
+    display: block;
+  }
+  .site-main {
+    padding-inline: 2rem;
+    padding-block: 1.75rem;
+  }
+}
+
+/* Copy icon state toggles (higher specificity than Tailwind .hidden so markdown inline buttons work too) */
+.pc-copy .pc-ico-check,
+.pc-copy .pc-ico-fail {
+  display: none;
+}
+.pc-copy[data-copied] .pc-ico-copy,
+.pc-copy[data-failed] .pc-ico-copy {
+  display: none;
+}
+.pc-copy[data-copied] .pc-ico-check {
+  display: inline-block;
+}
+.pc-copy[data-failed] .pc-ico-fail {
+  display: inline-block;
+}
+
+/* Defer layout/paint safely on below-the-fold footer only (avoids shifting category #id anchor jumps) */
+.site-footer {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 14rem;
 }
 
 /* ============================================================
    UTILITIES
    ============================================================ */
 @layer utilities {
-  /* Blinking terminal caret — the brand signature glyph */
+  /* Terminal caret — blinks only when motion is not reduced */
   .caret {
-    @apply inline-block w-[0.52em] h-[1.05em] translate-y-[0.12em] rounded-[1px] bg-accent-500 animate-caret-blink;
+    @apply inline-block w-[0.52em] h-[1.05em] translate-y-[0.12em] rounded-[1px] bg-accent-500;
   }
-  .text-balance { text-wrap: balance; }
-  .text-pretty { text-wrap: pretty; }
+  @media (prefers-reduced-motion: no-preference) {
+    .caret {
+      @apply animate-caret-blink;
+    }
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
 }
 
 /* Skip-to-content link (a11y) — visible only on focus */
 .skip-link {
-  position: absolute;
-  left: 0.75rem;
-  top: -3rem;
+  position: fixed;
+  inset-inline-start: 0.75rem;
+  inset-block-start: -4rem;
   z-index: 100;
-  transition: top 0.2s ease;
+  transition: inset-block-start 120ms ease;
 }
 .skip-link:focus {
-  top: 0.75rem;
+  inset-block-start: 0.75rem;
 }
 
-/* Respect reduced-motion: kill all transitions/animations/reveal offsets */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
+/* Intro subtle motion only when user has no reduced-motion preference */
+@media (prefers-reduced-motion: no-preference) {
+  .home-intro {
+    animation: intro-enter 0.35s ease-out both;
   }
-
+  @keyframes intro-enter {
+    from {
+      transform: translateY(6px);
+      opacity: 0.96;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
 }
 
-/* shiki: keep code blocks on a solid dark surface regardless of the
-   translucent surface behind them, for maximum syntax-highlight contrast. */
-html:not(.dark) .astro-code {
-  @apply !bg-ink-900 text-ink-100;
+/* Calm reduced-motion fallback for transitions (no nuclear 0.001ms override) */
+@media (prefers-reduced-motion: reduce) {
+  .nav-category-chevron,
+  .pc-nav-chev {
+    transition: none;
+  }
+  .skip-link {
+    transition: none;
+  }
 }
-html.dark .astro-code {
-  @apply !bg-ink-950;
+
+/* Shiki code blocks: solid high-contrast dark surface in both themes */
+.astro-code {
+  background-color: var(--code-bg) !important;
+  color: #eceef2;
 }
 
 /* Search uses semantic hidden state, including flex/grid components. */
-[hidden] { display: none !important; }
-
-@layer components {
-  .site-sidebar {
-    @apply w-full border-b border-ink-200/70 px-4 py-3 dark:border-white/10;
-    @apply lg:sticky lg:top-14 lg:max-h-[calc(100dvh-3.5rem)] lg:w-64 lg:shrink-0 lg:self-start lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-4 lg:py-6;
-  }
-  .nav-toggle {
-    @apply mt-2 hidden min-h-11 w-full items-center justify-between text-sm font-medium text-ink-600 dark:text-ink-300 lg:hidden;
-  }
-  .site-sidebar.is-enhanced .nav-toggle { @apply flex lg:hidden; }
-  .nav-home {
-    @apply mb-3 flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-ink-700 transition-colors hover:bg-white/80 dark:text-ink-200 dark:hover:bg-white/5;
-  }
-  .is-current {
-    @apply bg-accent-500/10 text-accent-800 dark:text-accent-300;
-  }
-  .nav-category summary {
-    @apply flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-lg px-2 text-ink-700 transition-colors hover:bg-white/80 dark:text-ink-200 dark:hover:bg-white/5;
-  }
-  .nav-category summary::-webkit-details-marker { display: none; }
-  .nav-category[open] .nav-category-chevron { transform: rotate(90deg); }
-  .nav-entries { @apply mb-3 ml-5 border-l border-ink-200 pl-2 dark:border-white/10; }
-  .nav-entry {
-    @apply block rounded-md px-2.5 py-2 text-sm leading-snug text-ink-600 transition-colors hover:bg-white/80 hover:text-accent-800 dark:text-ink-300 dark:hover:bg-white/5 dark:hover:text-accent-300;
-  }
-  .nav-entry.is-current { @apply font-medium text-accent-800 dark:text-accent-300; }
-  .sidebar-help { @apply mt-6 space-y-1 border-t border-ink-200/70 pt-4 text-sm text-ink-500 dark:border-white/10 dark:text-ink-400; }
-  .sidebar-help a { @apply block rounded-md px-3 py-2 hover:text-accent-800 dark:hover:text-accent-300; }
-  .catalog-toolbar { @apply mb-8; }
-  .catalog-shortcuts { @apply mt-3 flex flex-wrap gap-1.5; }
-  .catalog-shortcut {
-    @apply inline-flex min-h-10 items-center gap-2 rounded-lg border border-ink-200/80 bg-white/60 px-3 py-1.5 text-sm text-ink-700 transition-colors hover:border-accent-600/50 hover:bg-white dark:border-white/10 dark:bg-ink-900/60 dark:text-ink-200 dark:hover:border-accent-400/50;
-  }
-  .catalog-shortcut:focus-visible { @apply ring-2 ring-accent-600 dark:ring-accent-400; }
-  .card-main { @apply rounded-t-xl; }
-  .card-main:focus-visible { outline: 2px solid #059669; outline-offset: -3px; box-shadow: none; }
-  .card-source { min-height: 2.5rem; }
-  .card-tag { @apply rounded-md bg-ink-100/70 px-1.5 py-0.5 text-xs text-ink-500 dark:bg-white/5 dark:text-ink-300; }
-  .btn { min-height: 2.5rem; }
-  .catalog-group > div:first-child p { @apply dark:text-ink-400; }
+[hidden] {
+  display: none !important;
 }
 
-@media (max-width: 1023px) {
-  .site-sidebar.is-enhanced #pc-nav-body:not(.is-open) { display: none; }
-  .site-sidebar { background: rgba(255,255,255,.5); }
-  .dark .site-sidebar { background: rgba(14,17,28,.5); }
-  .nav-entry { min-height: 2.75rem; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .home-intro { animation: intro-enter .4s ease-out both; }
-  @keyframes intro-enter { from { transform: translateY(6px); } to { transform: none; } }
+/* Forced Colors Mode (Windows High Contrast) structural fallbacks */
+@media (forced-colors: active) {
+  .glass-panel,
+  .glass-card,
+  .cat-chip,
+  .btn,
+  .glass-input,
+  .catalog-shortcut,
+  .pc-copy-tip {
+    border: 1px solid CanvasText;
+  }
+  .is-current,
+  [aria-current='page'].nav-home,
+  [aria-current='page'].nav-entry {
+    border-inline-start: 3px solid Highlight;
+    box-shadow: none;
+  }
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+  .catalog-card:has(a.card-link:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }

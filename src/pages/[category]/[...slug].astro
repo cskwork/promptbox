@@ -32,6 +32,18 @@ const englishEntry = (await getCollection(
 ))[0];
 const EnglishContent = englishEntry ? (await englishEntry.render()).Content : null;
 
+let safeSource: string | null = null;
+if (d.source) {
+  try {
+    const parsed = new URL(d.source);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      safeSource = parsed.href;
+    }
+  } catch {
+    safeSource = null;
+  }
+}
+
 // prev / next within the category (for footer navigation)
 const siblings = (await getCollection(category, (e: any) => !e.data.hidden)).sort(
   (a: any, b: any) => a.data.title.localeCompare(b.data.title, 'ko'),
@@ -63,9 +75,7 @@ const hasUsage = Boolean(d.install) || rows.length > 0;
 // A prompt entry exists to hand over one block of text, and that block is
 // language-neutral (already English). The Korean article is language-gated, so
 // in EN mode the payload would vanish with the notes — pull the largest fenced
-// block out of the raw body and surface it there. Scoped to `prompts`: every
-// other category's body is documentation, where "copy the whole entry" is still
-// the right action.
+// block out of the raw body and surface it there.
 const fences = [...rawText.matchAll(/^```[^\n]*\n([\s\S]*?)^```/gm)].map((m: any) => m[1] as string);
 const mainBlock = fences.sort((a: string, b: string) => b.length - a.length)[0] ?? '';
 const hasMainBlock = category === 'prompts' && mainBlock.trim().length > 200;
@@ -78,177 +88,220 @@ const hasMainBlock = category === 'prompts' && mainBlock.trim().length > 200;
   descriptionKo={d.summary}
   currentHref={currentHref}
 >
-  <nav class="mb-4 flex items-center gap-1.5 text-sm text-ink-500 dark:text-ink-400" aria-label="Breadcrumb" data-aria-en="Breadcrumb" data-aria-ko="경로">
-    <a href={base + '/'} class="hover:text-accent-700 dark:hover:text-accent-400"><span data-lang="en">Home</span><span data-lang="ko">홈</span></a>
-    <span aria-hidden="true">›</span>
-    <a href={`${base}/#${category}`} class="hover:text-accent-700 dark:hover:text-accent-400"><span data-lang="en">{meta.label_en}</span><span data-lang="ko">{meta.label}</span></a>
-    <span aria-hidden="true">›</span>
-    <span class="truncate text-ink-700 dark:text-ink-200"><span data-lang="en">{d.title_en || d.title}</span><span data-lang="ko">{d.title}</span></span>
-  </nav>
-
-  <header class:list={['glass-panel mb-5 rounded-2xl p-5 lg:p-6', `cat-${category}`]}>
-    <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
-      <span class="cat-chip">
-        <CategoryIcon icon={meta.icon} class="h-3.5 w-3.5" />
+  <div class="reading-column">
+    <nav class="mb-3 flex flex-wrap items-center gap-1 text-sm text-ink-600 dark:text-ink-300" aria-label="Breadcrumb" data-aria-en="Breadcrumb" data-aria-ko="경로">
+      <a href={base + '/'} class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 hover:text-accent-700 dark:hover:text-accent-400">
+        <span data-lang="en">Home</span><span data-lang="ko">홈</span>
+      </a>
+      <span aria-hidden="true">›</span>
+      <a href={`${base}/#${category}`} class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 hover:text-accent-700 dark:hover:text-accent-400">
         <span data-lang="en">{meta.label_en}</span><span data-lang="ko">{meta.label}</span>
+      </a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page" class="truncate px-1 font-medium text-ink-800 dark:text-ink-100">
+        <span data-lang="en">{d.title_en || d.title}</span><span data-lang="ko">{d.title}</span>
       </span>
-      <div class="flex flex-wrap items-center gap-2">
-        {!hasMainBlock && (
-          <CopyButton
-            target="#pc-rawtext"
-            labelEn="Copy original"
-            labelKo="원문 복사"
-            size="md"
-            class="ring-2 ring-accent-500/25 ring-offset-2 ring-offset-white dark:ring-offset-ink-900"
-          />
-        )}
-        {d.source && (
-          <a
-            href={d.source}
-            target="_blank"
-            rel="noopener"
-            class="btn btn-ghost px-3.5 py-1.5 text-sm"
-          >
-            <span data-lang="en">View source</span><span data-lang="ko">원본 보기</span>
-            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          </a>
-        )}
-      </div>
-    </div>
-    <h1 class="text-2xl font-bold tracking-tight text-ink-900 dark:text-ink-50 lg:text-3xl"><span data-lang="en">{d.title_en || d.title}</span><span data-lang="ko">{d.title}</span></h1>
-    <p class="mt-2 text-pretty leading-relaxed text-ink-600 dark:text-ink-300"><span data-lang="en">{d.summary_en || d.summary}</span><span data-lang="ko">{d.summary}</span></p>
-    {d.tags?.length > 0 && (
-      <div class="mt-3 flex flex-wrap gap-1">
-        {d.tags.map((t: string) => (
-          <span class="glass-chip rounded-full px-2 py-0.5 font-mono text-[0.7rem]">#{t}</span>
-        ))}
-      </div>
-    )}
-  </header>
+    </nav>
 
-  {hasUsage && (
-    <section class="mb-5 rounded-2xl border border-ink-100/90 bg-white/55 p-5 dark:border-white/10 dark:bg-ink-900/40">
-      <div class="mb-3 flex items-baseline gap-2">
-        <h2 class="text-sm font-semibold text-ink-800 dark:text-ink-100"><span data-lang="en">How to use</span><span data-lang="ko">사용법</span></h2>
+    <header class:list={['glass-panel mb-5 rounded-2xl p-5 lg:p-6', `cat-${category}`]}>
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <span class="cat-chip">
+          <CategoryIcon icon={meta.icon} class="h-4 w-4" />
+          <span data-lang="en">{meta.label_en}</span><span data-lang="ko">{meta.label}</span>
+        </span>
+        <div class="flex flex-wrap items-center gap-2">
+          {!hasMainBlock && (
+            <CopyButton
+              target="#pc-rawtext"
+              labelEn="Copy original"
+              labelKo="원문 복사"
+              size="md"
+            />
+          )}
+          {safeSource && (
+            <a
+              href={safeSource}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-ghost min-h-12 px-4 py-2 text-base"
+            >
+              <span data-lang="en">View source</span><span data-lang="ko">원본 보기</span>
+              <span class="sr-only">
+                <span data-lang="en"> (opens in a new tab)</span>
+                <span data-lang="ko"> (새 탭에서 열기)</span>
+              </span>
+              <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+            </a>
+          )}
+        </div>
       </div>
-
-      {d.install && (
-        <div class="mb-4">
-          <div class="mb-1.5 font-mono text-[0.7rem] uppercase tracking-wider text-ink-500 dark:text-ink-400"><span data-lang="en">Install</span><span data-lang="ko">설치</span></div>
-          <div class="flex items-stretch gap-2">
-            <code id="pc-install" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3 py-2 font-mono text-[0.82rem] text-ink-100">{d.install}</code>
-            <CopyButton target="#pc-install" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" class="shrink-0" />
-          </div>
+      <h1 class="text-[clamp(1.625rem,1.4rem+0.9vw,2.125rem)] font-bold leading-[1.24] tracking-[-0.025em] text-ink-900 dark:text-ink-50">
+        <span data-lang="en">{d.title_en || d.title}</span><span data-lang="ko">{d.title}</span>
+      </h1>
+      <p class="mt-2.5 max-w-[68ch] text-pretty text-[1.0625rem] leading-[1.6] text-ink-600 dark:text-ink-300">
+        <span data-lang="en">{d.summary_en || d.summary}</span><span data-lang="ko">{d.summary}</span>
+      </p>
+      {d.tags?.length > 0 && (
+        <div class="mt-3.5 flex flex-wrap gap-1.5">
+          {d.tags.map((t: string) => (
+            <span class="glass-chip rounded-full px-2.5 py-0.5 font-mono text-sm">#{t}</span>
+          ))}
         </div>
       )}
+    </header>
 
-      {rows.length > 0 && (
-        <dl class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-          {rows.map((r) => (
+    {hasUsage && (
+      <section class="mb-5 rounded-2xl border border-ink-200/80 bg-white/75 p-5 dark:border-white/10 dark:bg-ink-900/55">
+        <div class="mb-3 flex items-baseline gap-2">
+          <h2 class="text-base font-semibold text-ink-900 dark:text-ink-50">
+            <span data-lang="en">How to use</span><span data-lang="ko">사용법</span>
+          </h2>
+        </div>
+
+        {d.install && (
+          <div class="mb-4">
+            <div class="mb-1.5 font-mono text-sm font-medium text-ink-600 dark:text-ink-300">
+              <span data-lang="en">Install</span><span data-lang="ko">설치</span>
+            </div>
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+              <code id="pc-install" tabindex="0" class="min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink-100">{d.install}</code>
+              <CopyButton target="#pc-install" labelEn="Copy" labelKo="복사" size="sm" variant="ghost" />
+            </div>
+          </div>
+        )}
+
+        {rows.length > 0 && (
+          <dl class="grid grid-cols-1 gap-x-6 gap-y-3.5 sm:grid-cols-2">
+            {rows.map((r) => (
+              <div>
+                <dt class="mb-1 font-mono text-sm font-medium text-ink-600 dark:text-ink-300">
+                  <span data-lang="en">{r.labelEn}</span><span data-lang="ko">{r.labelKo}</span>
+                </dt>
+                {r.chips ? (
+                  <dd class="flex flex-wrap gap-1.5">
+                    {r.chips.map((c) => (
+                      <span class="glass-chip rounded-full px-2.5 py-0.5 text-sm font-medium">{c}</span>
+                    ))}
+                  </dd>
+                ) : (
+                  <dd class:list={['text-base text-ink-800 dark:text-ink-100', r.mono && 'font-mono text-sm']}>
+                    <span data-lang="en">{r.valueEn || r.value}</span><span data-lang="ko">{r.value}</span>
+                  </dd>
+                )}
+              </div>
+            ))}
+            {(d.author || d.license) && (
+              <div class="sm:col-span-2 flex flex-wrap gap-x-6 gap-y-1.5 border-t border-ink-200/70 pt-3 text-sm text-ink-600 dark:border-white/10 dark:text-ink-300">
+                {d.author && (
+                  <span>
+                    <span data-lang="en">Author</span><span data-lang="ko">작성자</span>{' '}
+                    <strong class="font-medium text-ink-800 dark:text-ink-100">{d.author}</strong>
+                  </span>
+                )}
+                {d.license && (
+                  <span>
+                    <span data-lang="en">License</span><span data-lang="ko">라이선스</span>{' '}
+                    <strong class="font-medium text-ink-800 dark:text-ink-100">{d.license}</strong>
+                  </span>
+                )}
+              </div>
+            )}
+          </dl>
+        )}
+      </section>
+    )}
+
+    {/* Desktop sticky copy affordance: secondary ghost surface keeps header CTA as the single primary accent. */}
+    {!hasMainBlock && (
+      <div class="mb-3 hidden lg:sticky lg:top-20 lg:z-20 lg:flex lg:justify-end">
+        <CopyButton
+          target="#pc-rawtext"
+          labelEn="Copy original"
+          labelKo="원문 복사"
+          size="md"
+          variant="ghost"
+          class="bg-white/95 shadow-sm dark:bg-ink-900/95"
+        />
+      </div>
+    )}
+
+    <section data-lang="en" class="prose-pc rounded-2xl border border-ink-200/70 bg-white/95 p-6 shadow-[0_1px_0_rgba(255,255,255,0.5)_inset,0_8px_24px_-16px_rgba(15,20,40,0.18)] dark:border-white/10 dark:bg-ink-900/85 lg:p-8">
+      {EnglishContent ? (
+        <EnglishContent />
+      ) : (
+        <>
+          <h2>About this item</h2>
+          <p>{d.summary_en}</p>
+          <p>
+            {hasMainBlock
+              ? 'The prompt below is the whole payload. Copy it and paste it into your agent. Switch to Korean to read the full curator notes.'
+              : 'Use “Copy original” above to copy the complete, unchanged entry. Switch to Korean to read the full curator notes.'}
+          </p>
+        </>
+      )}
+
+      {hasMainBlock && (
+        <div class="copy-cta">
+          <div class="copy-cta__row">
             <div>
-              <dt class="mb-0.5 font-mono text-[0.7rem] uppercase tracking-wider text-ink-500 dark:text-ink-400"><span data-lang="en">{r.labelEn}</span><span data-lang="ko">{r.labelKo}</span></dt>
-              {r.chips ? (
-                <dd class="flex flex-wrap gap-1">
-                  {r.chips.map((c) => <span class="glass-chip rounded-full px-2 py-0.5 text-[0.7rem] font-medium">{c}</span>)}
-                </dd>
-              ) : (
-                <dd class:list={['text-sm text-ink-700 dark:text-ink-200', r.mono && 'font-mono text-[0.82rem]']}>
-                  <span data-lang="en">{r.valueEn || r.value}</span><span data-lang="ko">{r.value}</span>
-                </dd>
-              )}
+              <div class="copy-cta__title">Copy the full prompt</div>
+              <div class="copy-cta__sub">Copies the block below verbatim — no dragging needed.</div>
             </div>
-          ))}
-          {(d.author || d.license) && (
-            <div class="sm:col-span-2 flex flex-wrap gap-x-6 gap-y-1 border-t border-ink-100/80 pt-3 text-xs text-ink-500 dark:border-white/10 dark:text-ink-400">
-              {d.author && <span><span data-lang="en">Author</span><span data-lang="ko">작성자</span> <strong class="font-medium text-ink-700 dark:text-ink-200">{d.author}</strong></span>}
-              {d.license && <span><span data-lang="en">License</span><span data-lang="ko">라이선스</span> <strong class="font-medium text-ink-700 dark:text-ink-200">{d.license}</strong></span>}
-            </div>
-          )}
-        </dl>
+            <CopyButton target="#pc-mainblock" labelEn="Copy prompt" labelKo="프롬프트 복사" size="md" class="copy-cta__btn" />
+          </div>
+        </div>
       )}
     </section>
-  )}
 
-  <!-- Desktop sticky copy affordance: keeps the core copy action in reach while
-       reading a long entry. top-20 clears the 56px sticky Header; z below the nav.
-       Entries that carry a payload block get their copy button in-body instead,
-       so this only covers prose-only entries. -->
-  {!hasMainBlock && (
-    <div class="mb-3 hidden lg:sticky lg:top-20 lg:z-20 lg:flex lg:justify-end">
-      <CopyButton
-        target="#pc-rawtext"
-        labelEn="Copy original"
-        labelKo="원문 복사"
-        size="md"
-        class="shadow-[0_10px_30px_-12px_rgba(16,185,129,0.65)] ring-2 ring-accent-500/25 ring-offset-2 ring-offset-white dark:ring-offset-ink-900"
-      />
-    </div>
-  )}
-
-  <section data-lang="en" class="prose-pc rounded-2xl border border-white/60 bg-white/90 p-6 shadow-[0_1px_0_rgba(255,255,255,0.5)_inset,0_8px_24px_-16px_rgba(15,20,40,0.2)] dark:border-white/10 dark:bg-ink-900/80 lg:p-8">
-    {EnglishContent ? (
-      <EnglishContent />
-    ) : (
-      <>
-        <h2>About this item</h2>
-        <p>{d.summary_en}</p>
-        <p>
-          {hasMainBlock
-            ? 'The prompt below is the whole payload. Copy it and paste it into your agent. Switch to Korean to read the full curator notes.'
-            : 'Use “Copy original” above to copy the complete, unchanged entry. Switch to Korean to read the full curator notes.'}
-        </p>
-      </>
-    )}
-
+    {/* The payload itself, shown in EN mode where the Korean article is hidden.
+        It doubles as the copy source for both languages: the KO in-body CTA also
+        targets #pc-mainblock and reads it fine while display:none via textContent. */}
     {hasMainBlock && (
-      <div class="copy-cta">
-        <div class="copy-cta__row">
-          <div>
-            <div class="copy-cta__title">Copy the full prompt</div>
-            <div class="copy-cta__sub">Copies the block below verbatim — no dragging needed.</div>
-          </div>
-          <CopyButton target="#pc-mainblock" labelEn="Copy prompt" labelKo="프롬프트 복사" size="md" class="copy-cta__btn" />
-        </div>
-      </div>
+      <pre
+        id="pc-mainblock"
+        data-lang="en"
+        tabindex="0"
+        aria-label="Full prompt"
+        class="mt-3 max-h-[72dvh] overflow-auto overscroll-contain whitespace-pre-wrap rounded-2xl border border-ink-800/70 bg-ink-950 p-5 font-mono text-sm leading-relaxed text-ink-100"
+        set:text={mainBlock}
+      ></pre>
     )}
-  </section>
+    <article data-lang="ko" class="prose-pc rounded-2xl border border-ink-200/70 bg-white/95 p-6 shadow-[0_1px_0_rgba(255,255,255,0.5)_inset,0_8px_24px_-16px_rgba(15,20,40,0.18)] dark:border-white/10 dark:bg-ink-900/85 lg:p-8">
+      <Content />
+    </article>
 
-  {/* The payload itself, shown in EN mode where the Korean article is hidden.
-      It doubles as the copy source for both languages: the KO in-body CTA also
-      targets #pc-mainblock and reads it fine while it sits display:none. */}
-  {hasMainBlock && (
-    <pre
-      id="pc-mainblock"
-      data-lang="en"
-      tabindex="0"
-      aria-label="Full prompt"
-      class="mt-3 max-h-[72vh] overflow-auto overscroll-contain whitespace-pre-wrap rounded-2xl border border-ink-800/70 bg-ink-950 p-5 font-mono text-[0.8rem] leading-relaxed text-ink-100"
-      set:text={mainBlock}
-    ></pre>
-  )}
-  <article data-lang="ko" class="prose-pc rounded-2xl border border-white/60 bg-white/90 p-6 shadow-[0_1px_0_rgba(255,255,255,0.5)_inset,0_8px_24px_-16px_rgba(15,20,40,0.2)] dark:border-white/10 dark:bg-ink-900/80 lg:p-8">
-    <Content />
-  </article>
+    {(prev || next) && (
+      <nav class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="More in this category" data-aria-en="More in this category" data-aria-ko="같은 카테고리 이동">
+        {prev ? (
+          <a href={`${base}/${category}/${prev.slug}/`} class="glass-card flex min-h-14 flex-col rounded-xl p-4">
+            <span class="font-mono text-sm text-ink-600 dark:text-ink-300">
+              <span aria-hidden="true">←</span> <span data-lang="en">Previous</span><span data-lang="ko">이전</span>
+            </span>
+            <span class="mt-1 text-base font-semibold text-ink-900 dark:text-ink-50">
+              <span data-lang="en">{prev.data.title_en || prev.data.title}</span><span data-lang="ko">{prev.data.title}</span>
+            </span>
+          </a>
+        ) : (
+          <span></span>
+        )}
+        {next && (
+          <a href={`${base}/${category}/${next.slug}/`} class="glass-card flex min-h-14 flex-col rounded-xl p-4 text-end">
+            <span class="font-mono text-sm text-ink-600 dark:text-ink-300">
+              <span data-lang="en">Next</span><span data-lang="ko">다음</span> <span aria-hidden="true">→</span>
+            </span>
+            <span class="mt-1 text-base font-semibold text-ink-900 dark:text-ink-50">
+              <span data-lang="en">{next.data.title_en || next.data.title}</span><span data-lang="ko">{next.data.title}</span>
+            </span>
+          </a>
+        )}
+      </nav>
+    )}
+  </div>
 
-  {(prev || next) && (
-    <nav class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="More in this category" data-aria-en="More in this category" data-aria-ko="같은 카테고리 이동">
-      {prev ? (
-        <a href={`${base}/${category}/${prev.slug}/`} class="glass-card flex flex-col rounded-xl p-4">
-          <span class="font-mono text-[0.7rem] uppercase tracking-wider text-ink-500 dark:text-ink-400"><span aria-hidden="true">←</span> <span data-lang="en">Previous</span><span data-lang="ko">이전</span></span>
-          <span class="mt-1 font-medium text-ink-800 dark:text-ink-100"><span data-lang="en">{prev.data.title_en || prev.data.title}</span><span data-lang="ko">{prev.data.title}</span></span>
-        </a>
-      ) : <span></span>}
-      {next && (
-        <a href={`${base}/${category}/${next.slug}/`} class="glass-card flex flex-col rounded-xl p-4 text-right">
-          <span class="font-mono text-[0.7rem] uppercase tracking-wider text-ink-500 dark:text-ink-400"><span data-lang="en">Next</span><span data-lang="ko">다음</span> <span aria-hidden="true">→</span></span>
-          <span class="mt-1 font-medium text-ink-800 dark:text-ink-100"><span data-lang="en">{next.data.title_en || next.data.title}</span><span data-lang="ko">{next.data.title}</span></span>
-        </a>
-      )}
-    </nav>
-  )}
-
-  <!-- Hidden raw-text mirror for the "원문 복사" button. Prompt entries copy the
-       payload block instead, so this mirror would only duplicate the page for
-       screen readers there. -->
+  {/* Hidden raw-text mirror for the "원문 복사" button. */}
   {!hasMainBlock && <pre id="pc-rawtext" hidden aria-hidden="true" set:text={rawText}></pre>}
 </BaseLayout>

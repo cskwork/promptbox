@@ -26,18 +26,40 @@ const currentHref = base + '/';
   <Hero total={total} categoryCount={categoryCount} />
 
   <section id="catalog" class="scroll-mt-20 pt-4" aria-labelledby="catalog-heading">
-    <div class="mb-6 flex items-end justify-between border-b border-ink-200/70 pb-3 dark:border-ink-800/70">
-      <h2 id="catalog-heading" class="text-2xl font-bold tracking-tight text-ink-900 dark:text-ink-50"><span data-lang="en">Catalog</span><span data-lang="ko">카탈로그</span></h2>
-      <span id="pc-catalog-count" class="text-sm tabular-nums text-ink-500 dark:text-ink-400" role="status" aria-live="polite"><span data-lang="en">{total} items</span><span data-lang="ko">{total}개 항목</span></span>
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-2 border-b border-ink-200/70 pb-3 dark:border-ink-800/70">
+      <h2 id="catalog-heading" class="text-2xl font-bold tracking-tight text-ink-900 dark:text-ink-50">
+        <span data-lang="en">Catalog</span><span data-lang="ko">카탈로그</span>
+      </h2>
+      <span id="pc-catalog-count" class="text-[0.9375rem] tabular-nums text-ink-600 dark:text-ink-300" role="status" aria-live="polite">
+        <span data-lang="en">{total} items</span><span data-lang="ko">{total}개 항목</span>
+      </span>
     </div>
 
     <div class="catalog-toolbar">
-      <div class="relative">
-        <label for="pc-catalog-search" class="sr-only"><span data-lang="en">Search catalog</span><span data-lang="ko">카탈로그 검색</span></label>
-        <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-500 dark:text-ink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
-        <input id="pc-catalog-search" type="search" placeholder="Search tools, tasks, or tags…" data-placeholder-en="Search tools, tasks, or tags…" data-placeholder-ko="도구, 작업, 태그로 검색…" autocomplete="off" class="glass-input w-full rounded-xl py-3.5 pl-12 pr-12 text-base" />
-        <kbd class="pc-kbd pointer-events-none absolute right-4 top-1/2 -translate-y-1/2">/</kbd>
-      </div>
+      <form role="search" class="pc-search-form flex flex-row items-stretch gap-2" novalidate>
+        <div class="relative min-w-0 flex-1">
+          <label for="pc-catalog-search" class="sr-only">
+            <span data-lang="en">Search catalog</span><span data-lang="ko">카탈로그 검색</span>
+          </label>
+          <svg class="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-500 dark:text-ink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m16 16 5 5" />
+          </svg>
+          <input
+            id="pc-catalog-search"
+            type="search"
+            placeholder="Search tools, tasks, or tags…"
+            data-placeholder-en="Search tools, tasks, or tags…"
+            data-placeholder-ko="도구, 작업, 태그로 검색…"
+            aria-keyshortcuts="/"
+            autocomplete="off"
+            class="glass-input w-full rounded-xl py-3 ps-12 pe-4 text-base"
+          />
+        </div>
+        <button type="submit" class="btn btn-ghost min-h-12 shrink-0 px-5 text-base font-medium">
+          <span data-lang="en">Search</span><span data-lang="ko">검색</span>
+        </button>
+      </form>
       <nav class="catalog-shortcuts" aria-label="Jump to category" data-aria-en="Jump to category" data-aria-ko="카테고리 바로가기">
         {grouped.filter(g => g.entries.length).map(group => (
           <a href={`#${group.key}`} data-catalog-jump class="catalog-shortcut">
@@ -47,27 +69,42 @@ const currentHref = base + '/';
         ))}
       </nav>
     </div>
+
     <div id="pc-catalog-empty" class="hidden rounded-xl border border-dashed border-ink-300 px-6 py-12 text-center dark:border-ink-700">
-      <h3 class="text-lg font-semibold"><span data-lang="en">No matching tools</span><span data-lang="ko">검색 결과가 없습니다</span></h3>
-      <p class="mt-2 text-sm text-ink-500 dark:text-ink-400"><span data-lang="en">Try a different task, tool name, or tag.</span><span data-lang="ko">다른 작업, 도구 이름 또는 태그로 검색해 보세요.</span></p>
-      <button id="pc-clear-search" class="btn btn-ghost mt-5 px-4 py-2" type="button"><span data-lang="en">Clear search</span><span data-lang="ko">검색 초기화</span></button>
+      <h3 class="text-lg font-semibold text-ink-900 dark:text-ink-50">
+        <span data-lang="en">No matching tools</span><span data-lang="ko">검색 결과가 없습니다</span>
+      </h3>
+      <p class="mt-2 text-base text-ink-600 dark:text-ink-300">
+        <span data-lang="en">Try a different task, tool name, or tag.</span>
+        <span data-lang="ko">다른 작업, 도구 이름 또는 태그로 검색해 보세요.</span>
+      </p>
+      <button id="pc-clear-search" class="btn btn-ghost mt-5 px-5 py-2.5 text-base" type="button">
+        <span data-lang="en">Clear search</span><span data-lang="ko">검색 초기화</span>
+      </button>
     </div>
+
     <div class="space-y-10">
       {grouped.map((group) => (
         <section id={group.key} data-catalog-group={group.key} class:list={['catalog-group scroll-mt-20', `cat-${group.key}`]}>
-          <div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-ink-200/60 pb-2 dark:border-ink-800/60">
-            <span class="cat-tile h-9 w-9"><CategoryIcon icon={group.meta.icon} class="h-5 w-5" /></span>
-            <h3 class="text-lg font-semibold text-ink-900 dark:text-ink-50"><span data-lang="en">{group.meta.label_en}</span><span data-lang="ko">{group.meta.label}</span></h3>
-            <span class="rounded-full bg-ink-100/80 px-2 py-0.5 font-mono text-[0.66rem] text-ink-500 dark:bg-ink-800/80 dark:text-ink-300">{group.entries.length}</span>
-            <p class="w-full text-sm text-ink-500 sm:w-auto sm:flex-1 sm:pl-1 dark:text-ink-400"><span data-lang="en">{group.meta.blurb_en}</span><span data-lang="ko">{group.meta.blurb}</span></p>
+          <div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-ink-200/60 pb-2.5 dark:border-ink-800/60">
+            <span class="cat-tile h-9 w-9 shrink-0"><CategoryIcon icon={group.meta.icon} class="h-5 w-5" /></span>
+            <h3 class="text-xl font-semibold text-ink-900 dark:text-ink-50">
+              <span data-lang="en">{group.meta.label_en}</span><span data-lang="ko">{group.meta.label}</span>
+            </h3>
+            <span class="rounded-full bg-ink-100/90 px-2.5 py-0.5 font-mono text-sm font-medium tabular-nums text-ink-600 dark:bg-ink-800/90 dark:text-ink-200">
+              {group.entries.length}
+            </span>
+            <p class="w-full text-[0.9375rem] leading-relaxed text-ink-600 sm:w-auto sm:flex-1 sm:ps-1 dark:text-ink-300">
+              <span data-lang="en">{group.meta.blurb_en}</span><span data-lang="ko">{group.meta.blurb}</span>
+            </p>
           </div>
 
           {group.entries.length === 0 ? (
-            <p class="rounded-xl border border-dashed border-ink-200 px-4 py-6 text-center text-sm italic text-ink-500 dark:border-ink-800 dark:text-ink-400">
+            <p class="rounded-xl border border-dashed border-ink-200 px-4 py-6 text-center text-base text-ink-600 dark:border-ink-800 dark:text-ink-300">
               <span data-lang="en">Nothing here yet</span><span data-lang="ko">아직 항목이 없습니다</span>
             </p>
           ) : (
-            <div class="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+            <div class="catalog-grid">
               {group.entries.map((entry: any) => (
                 <Card
                   href={`${base}/${group.key}/${entry.slug}/`}
