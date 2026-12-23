@@ -39,8 +39,8 @@ html[lang='ko'] [data-lang='en'] {
   --text-secondary-dark: #b1b8c4;
   --text-muted-light: #525c70;
   --text-muted-dark: #8f99ad;
-  --chrome-light: rgba(255, 255, 255, 0.78);
-  --chrome-dark: rgba(7, 9, 18, 0.72);
+  --chrome-light: rgba(255, 255, 255, 0.92);
+  --chrome-dark: rgba(7, 9, 18, 0.9);
   --border-subtle-light: rgba(26, 31, 48, 0.12);
   --border-subtle-dark: rgba(255, 255, 255, 0.12);
   --border-control-light: #707a8f;
@@ -242,9 +242,11 @@ html[lang='ko'] [data-lang='en'] {
       linear-gradient(180deg, #f7f9f8 0%, #eef2f1 100%);
   }
 
+  /* Ligatures would draw "->" and "&&" as symbols that are not in the text. */
   code,
   pre {
     @apply font-mono;
+    font-variant-ligatures: none;
   }
 
   ::selection {
@@ -460,6 +462,19 @@ html:has(> head > meta[name='color-scheme'][content='dark']) :is(
     border: 1px solid var(--border-control);
   }
 
+  /* For the always-dark file and code surfaces, in both themes. */
+  .btn-dark {
+    @apply bg-white/10 text-ink-50 hover:bg-white/20;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+  }
+  .btn-on-dark {
+    @apply bg-accent-500 text-ink-950 shadow-none hover:bg-accent-400;
+    min-block-size: 2.75rem;
+  }
+  .pc-copy[aria-busy='true'] .pc-ico-copy {
+    opacity: 0.4;
+  }
+
   /* --- Copy button wrapper & live-region status bubble ------------------- */
   .pc-copy-wrap {
     position: relative;
@@ -474,7 +489,8 @@ html:has(> head > meta[name='color-scheme'][content='dark']) :is(
     inset-inline-end: 0;
     z-index: 30;
     pointer-events: none;
-    white-space: nowrap;
+    inline-size: max-content;
+    max-inline-size: min(17rem, 80vw);
     border-radius: 0.5rem;
     padding-block: 0.3rem;
     padding-inline: 0.65rem;
@@ -508,49 +524,7 @@ html:has(> head > meta[name='color-scheme'][content='dark']) :is(
     border-color: var(--status-error);
   }
 
-  /* --- Copy CTA (in-prose highlight panel) ------------------------------- */
-  .copy-cta {
-    @apply relative my-6 rounded-2xl p-4 sm:p-5
-           bg-white/90 dark:bg-ink-900/75
-           border border-accent-600/40 dark:border-accent-400/30
-           shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_18px_44px_-24px_rgba(16,185,129,0.45)]
-           dark:shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_18px_44px_-24px_rgba(16,185,129,0.35)];
-  }
-  .copy-cta::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(60% 70% at 15% 0%, rgba(16, 185, 129, 0.16), transparent 70%);
-    pointer-events: none;
-  }
-  .copy-cta > * {
-    @apply relative;
-  }
-  .copy-cta__row {
-    @apply flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between;
-  }
-  .copy-cta__title {
-    @apply text-base font-semibold text-ink-900 dark:text-ink-50;
-  }
-  .copy-cta__sub {
-    @apply mt-1 text-sm leading-relaxed text-ink-600 dark:text-ink-300;
-  }
-  .copy-cta__btn {
-    @apply w-full shrink-0 px-5 py-2.5 text-base sm:w-auto;
-  }
-  .copy-cta__btn svg {
-    @apply h-4 w-4;
-  }
-
-  /* --- Category chip (label + icon, >= 14px floor) ----------------------- */
-  .cat-chip {
-    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1
-           text-sm font-medium font-mono;
-    color: var(--cat-text);
-    background: var(--cat-soft);
-    border: 1px solid var(--cat-line);
-  }
+  /* --- Category icon tile ------------------------------------------------ */
   .cat-tile {
     @apply inline-flex items-center justify-center rounded-lg;
     color: var(--cat-text);
@@ -744,10 +718,34 @@ html:has(> head > meta[name='color-scheme'][content='dark']) :is(
     flex-wrap: wrap;
     flex-wrap: balance;
     gap: 0.5rem;
-    margin-block-start: 0.75rem;
   }
   .catalog-shortcut {
-    @apply inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-200/90 bg-white/80 px-3.5 py-2 text-sm font-medium text-ink-700 transition-colors hover:border-accent-700/60 hover:bg-white dark:border-white/15 dark:bg-ink-900/70 dark:text-ink-200 dark:hover:border-accent-400/60;
+    @apply inline-flex min-h-11 items-center gap-2 rounded-lg border border-ink-200/90 bg-white/80 px-3 py-2 sm:px-3.5 text-sm font-medium text-ink-700 transition-colors hover:border-accent-700/60 hover:bg-white dark:border-white/15 dark:bg-ink-900/70 dark:text-ink-200 dark:hover:border-accent-400/60;
+  }
+  .catalog-shortcut-count {
+    @apply tabular-nums text-ink-500 dark:text-ink-400;
+  }
+  .catalog-shortcut[data-empty] {
+    @apply border-dashed bg-transparent text-ink-500 dark:bg-transparent dark:text-ink-400;
+  }
+  .catalog-shortcut[aria-current] {
+    @apply border-accent-700 bg-accent-700 text-white dark:border-accent-400 dark:bg-accent-400 dark:text-ink-950;
+  }
+  .catalog-shortcut[aria-current] .catalog-shortcut-count {
+    /* The dark: variant above has the higher specificity. */
+    color: inherit !important;
+  }
+  .catalog-filters {
+    @apply mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3;
+  }
+  .tag-select {
+    @apply max-w-[14rem] cursor-pointer appearance-none rounded-lg bg-white pe-9 ps-3 text-sm text-ink-800 dark:bg-ink-900 dark:text-ink-100;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23707a8f' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
+    min-block-size: 2.75rem;
+    border: 1px solid var(--border-control);
   }
   .catalog-grid {
     display: grid;
@@ -807,11 +805,148 @@ html:has(> head > meta[name='color-scheme'][content='dark']) :is(
     position: relative;
     z-index: 1;
   }
+  .card-footer {
+    @apply flex items-center justify-end gap-2 rounded-b-xl border-t border-ink-100/90 bg-ink-50/50 py-1 pe-1.5 ps-4 dark:border-white/10 dark:bg-ink-950/35;
+  }
   .card-source {
-    min-block-size: 2.75rem;
+    @apply me-auto flex min-h-11 min-w-0 items-center gap-1.5 text-sm text-ink-600 transition-colors hover:text-accent-700 dark:text-ink-300 dark:hover:text-accent-400;
+  }
+  .card-copy {
+    @apply border-transparent bg-transparent px-2.5 font-mono dark:bg-transparent;
+  }
+  .card-copy:hover {
+    border-color: var(--border-control);
   }
   .card-tag {
     @apply rounded-md bg-ink-100/80 px-2 py-0.5 text-sm text-ink-600 dark:bg-white/10 dark:text-ink-200;
+  }
+
+  /* --- Entry page: file first, details beside it -------------------------- */
+  .entry {
+    max-inline-size: 76rem;
+  }
+  .entry-header {
+    @apply mb-7 flex flex-col items-start gap-4;
+  }
+  .entry-layout {
+    @apply grid gap-8;
+  }
+  .entry-main {
+    @apply min-w-0 space-y-8;
+  }
+  .entry-section {
+    @apply space-y-4;
+  }
+  .entry-heading {
+    @apply text-xl font-bold tracking-tight text-ink-900 dark:text-ink-50;
+  }
+  .entry-subheading {
+    @apply mb-2 text-[0.9375rem] font-medium text-ink-700 dark:text-ink-200;
+  }
+  .entry-notes {
+    @apply border-t border-ink-200/70 pt-6 dark:border-white/10;
+  }
+  .entry-notes:focus {
+    outline: none;
+  }
+  .tag-link {
+    @apply inline-flex min-h-8 items-center rounded-md bg-ink-100/80 px-2.5 text-sm text-ink-700 transition-colors hover:bg-accent-700 hover:text-white dark:bg-white/10 dark:text-ink-200 dark:hover:bg-accent-400 dark:hover:text-ink-950;
+  }
+
+  .file-panel {
+    @apply rounded-2xl border border-ink-800/80 bg-ink-950 text-ink-100 shadow-[0_20px_50px_-28px_rgba(0,0,0,0.65)] dark:border-white/15;
+  }
+  /* Stays reachable while a long file scrolls underneath. */
+  .file-bar {
+    @apply sticky top-14 z-20 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-t-2xl border-b border-white/10 bg-ink-950 px-4 py-3 sm:px-5;
+  }
+  /* Above the bar the message would slide under the site header. */
+  .file-bar .pc-copy-tip {
+    inset-block: calc(100% + 0.5rem) auto;
+  }
+  .file-actions {
+    @apply flex flex-wrap items-center gap-2;
+  }
+  .file-preview {
+    max-block-size: 22rem;
+    overflow: hidden;
+  }
+  html.js .file-preview:not([data-expanded]) {
+    -webkit-mask-image: linear-gradient(#000 78%, transparent);
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+  .file-preview[data-expanded],
+  html:not(.js) .file-preview {
+    max-block-size: none;
+  }
+  .file-preview pre {
+    @apply overflow-x-auto bg-transparent px-4 py-4 text-sm leading-relaxed sm:px-5;
+    background-color: transparent !important;
+    overflow-wrap: anywhere;
+  }
+  .file-toggle {
+    @apply flex min-h-11 w-full items-center justify-center border-t border-white/10 px-4 text-sm font-medium text-accent-300 hover:bg-white/5;
+  }
+  .file-toggle:last-child {
+    @apply rounded-b-2xl;
+  }
+  .file-toggle[aria-expanded='false'] .when-expanded,
+  .file-toggle[aria-expanded='true'] .when-collapsed {
+    display: none;
+  }
+  .file-note {
+    @apply flex gap-3 rounded-b-2xl border-t border-white/10 bg-white/[0.04] px-4 py-3.5 text-[0.9375rem] leading-relaxed text-ink-100 sm:px-5;
+  }
+  .file-panel :focus-visible,
+  .code-block :focus-visible {
+    outline-color: #34d399;
+  }
+
+  .command-row {
+    @apply flex flex-col gap-2 sm:flex-row sm:items-start;
+  }
+  .command {
+    @apply min-w-0 flex-1 whitespace-pre-wrap rounded-lg border border-ink-800/70 bg-ink-950 px-3.5 py-2.5 text-sm leading-relaxed text-ink-100 dark:border-white/15;
+  }
+  .segmented {
+    @apply mb-2 inline-flex rounded-lg border border-ink-200 bg-ink-100/80 p-1 dark:border-white/15 dark:bg-ink-900;
+  }
+  .segmented label {
+    @apply relative cursor-pointer;
+  }
+  .segmented input {
+    @apply absolute inset-0 cursor-pointer opacity-0;
+  }
+  .segmented span {
+    @apply inline-flex min-h-9 items-center rounded-md px-3 text-sm font-medium text-ink-600 dark:text-ink-300;
+  }
+  .segmented input:checked + span {
+    @apply bg-white text-ink-900 shadow-sm dark:bg-ink-700 dark:text-ink-50;
+  }
+  .segmented input:focus-visible + span {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+
+  .entry-code pre {
+    @apply overflow-x-auto rounded-xl border border-ink-800/70 p-4 text-sm leading-relaxed;
+    overflow-wrap: anywhere;
+  }
+  /* Script-added frame: the copy control gets its own row so it never covers code. */
+  .code-block {
+    @apply my-4 rounded-xl border border-ink-800/70 pb-2 pe-2 dark:border-white/15;
+    background-color: var(--code-bg);
+  }
+  .code-block pre {
+    margin: 0;
+    border: 0;
+    padding-block-end: 0.5rem;
+  }
+  .code-block .pc-copy-wrap {
+    @apply flex justify-end;
+  }
+  .code-block .btn {
+    @apply border-transparent bg-transparent hover:bg-white/10;
   }
 
   /* --- Hero Grid (container-query breakpoint so 200% text zoom collapses cleanly) --- */
@@ -836,9 +971,6 @@ html:has(> head > meta[name='color-scheme'][content='dark']) :is(
   .catalog-card .card-body {
     padding: 1rem;
   }
-  .catalog-card .card-header-row {
-    gap: 0.5rem;
-  }
 }
 
 @container card (inline-size >= 24em) {
@@ -858,6 +990,21 @@ html:has(> head > meta[name='color-scheme'][content='dark']) :is(
   }
   .home-intro-term {
     display: block;
+  }
+}
+
+@container main (inline-size >= 60em) {
+  .entry-header {
+    flex-direction: row;
+  }
+  .entry-layout {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: 2.5rem;
+  }
+  .entry-aside {
+    position: sticky;
+    inset-block-start: 5rem;
+    align-self: start;
   }
 }
 
@@ -983,6 +1130,11 @@ html:has(> head > meta[name='color-scheme'][content='dark']) :is(
   color: #eceef2;
 }
 
+/* Controls that do nothing without scripts stay out of the no-JS page. */
+html:not(.js) .js-only {
+  display: none;
+}
+
 /* Search uses semantic hidden state, including flex/grid components. */
 [hidden] {
   display: none !important;
@@ -992,7 +1144,6 @@ html:has(> head > meta[name='color-scheme'][content='dark']) :is(
 @media (forced-colors: active) {
   .glass-panel,
   .glass-card,
-  .cat-chip,
   .btn,
   .glass-input,
   .catalog-shortcut,

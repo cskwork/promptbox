@@ -1,22 +1,14 @@
 ---
 import CategoryIcon from '~/components/CategoryIcon.astro';
-import { CATEGORY_META, CATEGORY_ORDER, type CategoryKey } from '~/content/config';
+import { CATEGORY_META, CATEGORY_ORDER } from '~/content/config';
+import type { CatalogItem } from '~/lib/catalog';
 
-interface NavItem {
-  slug: string;
-  title: string;
-  titleEn?: string;
-  category: CategoryKey;
-  href: string;
-  order: number;
-  keywords: string;
-}
-interface Props { items: NavItem[]; currentHref?: string }
+interface Props { items: CatalogItem[]; currentHref?: string }
 const { items, currentHref } = Astro.props;
-const grouped = CATEGORY_ORDER.map(key => ({
+const grouped = CATEGORY_ORDER.map((key) => ({
   key,
   meta: CATEGORY_META[key],
-  entries: items.filter(it => it.category === key).sort((a, b) => a.title.localeCompare(b.title, 'ko')),
+  entries: items.filter((item) => item.category === key),
 }));
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const homeHref = base + '/';
@@ -72,7 +64,7 @@ const homeHref = base + '/';
           <summary>
             <span class="cat-tile h-6 w-6 shrink-0"><CategoryIcon icon={group.meta.icon} class="h-3.5 w-3.5" /></span>
             <span class="font-medium"><span data-lang="en">{group.meta.label_en}</span><span data-lang="ko">{group.meta.label}</span></span>
-            <span class="ms-auto text-sm tabular-nums text-ink-500 dark:text-ink-400">{group.entries.length}</span>
+            <span data-count class="ms-auto text-sm tabular-nums text-ink-500 dark:text-ink-400">{group.entries.length}</span>
             <svg class="nav-category-chevron h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
               <path d="m9 5 7 7-7 7" />
             </svg>
@@ -80,8 +72,17 @@ const homeHref = base + '/';
           <ul class="nav-entries">
             {group.entries.map(entry => (
               <li>
-                <a href={entry.href} data-pc-item data-pc-keywords={entry.keywords} aria-current={entry.href === currentHref ? 'page' : undefined} class:list={['nav-entry', entry.href === currentHref && 'is-current']}>
-                  <span data-lang="en">{entry.titleEn || entry.title}</span><span data-lang="ko">{entry.title}</span>
+                <a
+                  href={entry.href}
+                  data-pc-item
+                  data-pc-category={entry.category}
+                  data-pc-title={[...new Set([entry.title, entry.titleEn, entry.slug])].join(' ')}
+                  data-pc-tags={entry.tags.join(' ')}
+                  data-pc-text={`${entry.summary} ${entry.summaryEn}`}
+                  aria-current={entry.href === currentHref ? 'page' : undefined}
+                  class:list={['nav-entry', entry.href === currentHref && 'is-current']}
+                >
+                  <span data-lang="en">{entry.titleEn}</span><span data-lang="ko">{entry.title}</span>
                 </a>
               </li>
             ))}

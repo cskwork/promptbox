@@ -52,7 +52,7 @@ copy.
 
 If a source repo has no `SKILL.md` but the user says "add this as a skill", **you write
 the SKILL.md** in the body (frontmatter + Markdown matching the SKILL.md spec) so the
-detail page's "원문 복사" yields a directly drop-in `SKILL.md`. Example pattern in
+entry page's file panel yields a directly drop-in `SKILL.md`. Example pattern in
 `src/content/skills/ssh-llm-connect.md`.
 
 ## Frontmatter schema
@@ -85,6 +85,7 @@ install?: string
 # plugins/
 harnesses?: string[]     # ["Claude Code", "Codex CLI", "Gemini CLI", "OpenCode", "Cursor", ...]
 install?: string         # primary install one-liner; per-harness details in body
+                         # only a value that runs as typed gets a copy button (isShellCommand)
 
 # harnesses/
 base_agent?: string      # which agent it wraps or replaces (e.g., "OpenAI Codex CLI", "Claude Code SDK · Codex SDK · Pi", "자체 (Pi fork)")
@@ -118,8 +119,17 @@ improves discoverability and the detail page.
 
 ## Body conventions
 
-The body is both the on-page documentation **and** the clipboard payload (the "원문 복사"
-button copies `entry.body`). So:
+The body holds curator notes plus fenced code. `src/lib/payload.ts` decides which single fence
+is the **file** a reader copies, downloads, or fetches from `/raw/<category>/<slug>/<file>`:
+
+- `skills/`: the first fence with `name:` and `description:` frontmatter **and** a body → `SKILL.md`
+- `configs/`: the largest `markdown` fence, named after the first `*.md` in `target_file`
+- `prompts/`: the largest fence → `<slug>.txt`
+- other categories have no file; cards copy `install` when it runs exactly as typed.
+  A trailing `# comment` is shown as a note and never copied (stock zsh runs it as arguments). Values with
+  `<placeholder>`, `/path/to/…`, `input.*` or an unentered `./folder` are shown without a copy button
+
+"항목 전체 복사" still copies the whole `entry.body`. So:
 
 - Lead with 1–3 short H2 sections in Korean: *한 줄 / 언제 쓰는가 / 무엇을 하는가 / 함정*.
 - Gloss each English jargon term once when it first appears in those Korean sections. For example,
@@ -132,7 +142,8 @@ button copies `entry.body`). So:
 - If the original has YAML frontmatter, wrap the whole artifact in the code block,
   including the frontmatter, so the copy round-trips.
 - Use ` ```` ` (four backticks) for the outer fence when the inner content also contains
-  triple-backtick code blocks. Match the pattern in `src/content/skills/clone-personalize.md`.
+  triple-backtick code blocks, and put every closing fence on its own line. `npm test` fails on a
+  fence that cuts a payload short. Match the pattern in `src/content/skills/clone-personalize.md`.
 
 ## Global install
 
@@ -224,16 +235,18 @@ git commit -m "feat: add learn-codebase, fizzy, myfocus, ssh-llm-connect skills 
 ## Validation
 
 ```bash
+npm run check          # npm test + check:mirrors (needs network) + check:prompt
 npm run build
 ```
 
-Fails on:
+The build fails on:
 
 - frontmatter that doesn't match the Zod schema in `src/content/config.ts`
 - broken internal links
 - markdown that breaks Astro / MDX parsing
+- a slug in `src/data/onboarding.ts` that no longer exists
 
-There is no test suite. The build is the validation step.
+`npm test` (Node 22.18+, no extra dependency) covers the rules in `src/lib/` and every entry's fences.
 
 ## What you must NOT do
 
@@ -241,11 +254,10 @@ There is no test suite. The build is the validation step.
   places: the Zod collection, the `collections` export, and both `CATEGORY_ORDER` and
   `CATEGORY_META`. Current order is
   `['prompts', 'skills', 'plugins', 'harnesses', 'hooks', 'configs', 'mcps', 'tools', 'apps']`.
-  `src/pages/index.astro`, `src/pages/[category]/[...slug].astro`, and
-  `src/layouts/BaseLayout.astro` all derive their list from `CATEGORY_ORDER`
-  (`[...CATEGORY_ORDER]`). Do **not** hand-edit a `COLLECTIONS` array in them; there
-  isn't one to edit. `translations/` is a real collection but not a category: it holds
-  full-body EN translations and never appears in navigation.
+  Pages, layout, and the raw file endpoint all read entries through `src/lib/catalog.ts`,
+  which follows `CATEGORY_ORDER`. Do **not** call `getCollection` for listings elsewhere.
+  `translations/` is a real collection but not a category: it holds full-body EN translations
+  and never appears in navigation.
 - Don't rewrite layout/components for a single item. Adjust schema or body content first.
 - Don't commit `.tmp-sources/`, `dist/`, or `node_modules/`. They're gitignored.
 - Don't change `astro.config.mjs`'s default `BASE` (`/promptbox`) unless the GitHub

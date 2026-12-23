@@ -37,4 +37,4 @@ pi auth   # 프로바이더 로그인
 ```
 
 - 드리프트는 `sync.sh`로 저장소에 커밋·푸시.
-- AGENTS.md(에이전트 규칙 파일) 형식에 대해선 [AGENTS.md — Cross-tool spec](/configs/agents-md/) 참고.
+- AGENTS.md(에이전트 규칙 파일) 형식에 대해선 [AGENTS.md — Cross-tool spec](../../configs/agents-md/) 참고.

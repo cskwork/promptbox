@@ -10,8 +10,9 @@
  * Exit 1 = at least one payload drifted, or an upstream URL returned an HTTP error.
  */
 import { readdir, readFile } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { selectPayload } from '../src/lib/payload.ts';
 
 // fileURLToPath strips the leading slash .pathname leaves on Windows
 // (/D:/… would resolve as D:\D:\… and crash readdir).
@@ -37,16 +38,15 @@ function frontmatterValue(text, key) {
   return line ? line[1].trim().replace(/^["']|["']$/g, '') : null;
 }
 
-/** The payload is the outermost fenced block; entries use 4 backticks when the
- *  original itself contains triple-backtick blocks. */
-function fencedPayload(text) {
-  const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
-  const open = body.match(/^(`{3,})[^\n]*\n/m);
-  if (!open) return null;
-  const fence = open[1];
-  const start = body.indexOf(open[0]) + open[0].length;
-  const end = body.indexOf(`\n${fence}`, start);
-  return end === -1 ? null : body.slice(start, end);
+/** Ask the site's own payload rule, so this check covers the bytes readers copy. */
+function sitePayload(file, text) {
+  const [category, name] = relative(CONTENT_ROOT, file).split(sep);
+  return selectPayload({
+    category,
+    slug: name.replace(/\.md$/, ''),
+    body: text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, ''),
+    targetFile: frontmatterValue(text, 'target_file') ?? undefined,
+  })?.text ?? null;
 }
 
 async function fetchUpstream(url) {
@@ -64,7 +64,7 @@ const mirrors = [];
 for (const file of files) {
   const text = await readFile(file, 'utf8');
   const url = frontmatterValue(text, 'mirror_of');
-  if (url) mirrors.push({ file, url, payload: fencedPayload(text) });
+  if (url) mirrors.push({ file, url, payload: sitePayload(file, text) });
 }
 
 if (mirrors.length === 0) {
@@ -76,7 +76,7 @@ let failed = 0;
 for (const { file, url, payload } of mirrors) {
   const label = relative(process.cwd(), file);
   if (payload === null) {
-    console.error(`DRIFT  ${label}\n       declares mirror_of but has no fenced payload`);
+    console.error(`DRIFT  ${label}\n       declares mirror_of but the site finds no payload in it`);
     failed++;
     continue;
   }

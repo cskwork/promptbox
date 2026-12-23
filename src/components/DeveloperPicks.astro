@@ -1,26 +1,16 @@
 ---
 import CopyButton from '~/components/CopyButton.astro';
-import { getCollection } from 'astro:content';
 import { ONBOARDING_PICKS, INSTALL_PROMPT } from '~/data/onboarding';
-import type { CategoryKey } from '~/content/config';
+import { allItems } from '~/lib/catalog';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-
-// Resolve each pick to its content entry. Cache one getCollection() call per category,
-// skip any pick that goes missing/hidden so the section degrades instead of erroring.
-const cols = new Map<CategoryKey, any[]>();
-async function entriesFor(cat: CategoryKey) {
-  if (!cols.has(cat)) cols.set(cat, await getCollection(cat, (e: any) => !e.data.hidden));
-  return cols.get(cat)!;
-}
-const picks = (
-  await Promise.all(
-    ONBOARDING_PICKS.map(async ({ category, slug }) => {
-      const entry = (await entriesFor(category)).find((e: any) => e.slug === slug);
-      return entry ? { entry, category } : null;
-    }),
-  )
-).filter(Boolean) as { entry: any; category: CategoryKey }[];
+const catalog = await allItems();
+const picks = ONBOARDING_PICKS.map(({ category, slug }) => {
+  const item = catalog.find((candidate) => candidate.category === category && candidate.slug === slug);
+  // A renamed entry used to vanish from this list unnoticed; stop the build instead.
+  if (!item) throw new Error(`Developer pick ${category}/${slug} does not exist. Update src/data/onboarding.ts.`);
+  return item;
+}).filter((item) => !item.hidden);
 
 const promptHref = `${base}/prompts/agents-quick-onboarding/`;
 
@@ -99,11 +89,11 @@ const does = [
     </div>
 
     <ul class="grid gap-x-6 sm:grid-cols-2">
-      {picks.map(({ entry, category }) => (
+      {picks.map((item) => (
         <li class="border-b border-ink-200/60 dark:border-white/10">
-          <a href={`${base}/${category}/${entry.slug}/`} class="flex min-h-11 items-center justify-between gap-3 py-2 text-base text-ink-700 hover:text-accent-700 dark:text-ink-200 dark:hover:text-accent-400">
+          <a href={item.href} class="flex min-h-11 items-center justify-between gap-3 py-2 text-base text-ink-700 hover:text-accent-700 dark:text-ink-200 dark:hover:text-accent-400">
             <span class="min-w-0 break-words">
-              <span data-lang="en">{entry.data.title_en || entry.data.title}</span><span data-lang="ko">{entry.data.title}</span>
+              <span data-lang="en">{item.titleEn}</span><span data-lang="ko">{item.title}</span>
             </span>
             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
               <path d="M5 12h14m-5-5 5 5-5 5" />

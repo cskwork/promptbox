@@ -18,6 +18,18 @@ AI 코딩 에이전트용 프롬프트·스킬·플러그인·MCP 설정·CLI �
 - 도구/MCP: `rtk`, `playwright-cli`, `codebase-memory-mcp`
 - 선택 도구: `supertonic-tts`, `figma-cli`
 
+## 찾고 가져가기
+
+- **검색과 필터**: 검색어, 카테고리, 태그를 함께 쓸 수 있고 상태가 주소에 남는다. 예: `/?q=review&category=skills`, `/?tag=claude-code`
+- **카드에서 바로 복사**: 카드 버튼은 복사될 대상을 이름으로 보여 준다(`SKILL.md`, 프롬프트, 설치 명령).
+- **파일 주소**: 스킬·설정·프롬프트는 순수 파일로도 게시된다.
+
+  ```bash
+  mkdir -p ~/.claude/skills/tdd && curl -fsSL https://cskwork.github.io/promptbox/raw/skills/tdd/SKILL.md -o ~/.claude/skills/tdd/SKILL.md
+  ```
+
+- **빠지는 파일 안내**: `SKILL.md`가 다른 파일을 참조하면 상세 페이지가 그 목록을 보여 준다.
+
 ## 카테고리
 
 | 폴더 | 용도 | 예 |
@@ -44,6 +56,8 @@ npm run dev
 ```bash
 npm run build         # dist/에 정적 사이트 생성
 npm run preview       # 빌드 결과 미리보기
+npm test              # 복사 대상·검색 규칙과 모든 항목의 코드블록 검사 (Node 22.18 이상)
+npm run check         # npm test + 원문 미러 비교(네트워크 필요) + 설치 프롬프트 비교
 ```
 
 기본 `site`/`base`는 환경 변수로 덮어쓸 수 있다:
@@ -88,7 +102,7 @@ use_case: "..."                    # prompts 전용
 ---
 ```
 
-3. 본문에는 큐레이션된 설명 + ```` ``` ```` 코드블록으로 복사용 원문을 함께 둔다. 상세 페이지의 "원문 복사" 버튼은 frontmatter를 제외한 본문 전체(`entry.body`)를 클립보드에 복사한다.
+3. 본문에는 큐레이션된 설명 + ```` ``` ```` 코드블록으로 복사용 원문을 함께 둔다. 스킬·설정·프롬프트의 상세 페이지는 그 코드블록 하나만 파일(`SKILL.md` 등)로 보여 주고 복사·내려받기를 제공한다. 어떤 코드블록이 파일이 되는지는 `src/lib/payload.ts`가 정한다. "항목 전체 복사" 버튼은 설명까지 포함한 본문 전체(`entry.body`)를 복사한다.
 
 ## GitHub Pages 배포
 
@@ -117,15 +131,19 @@ src/
 │   ├── configs/*.md
 │   ├── mcps/*.md
 │   └── tools/*.md
-├── components/
-│   ├── Header.astro             # 상단 nav + 테마 토글
-│   ├── Sidebar.astro            # 좌측 카테고리 네비 + 검색
-│   └── CopyButton.astro
+├── components/                  # Card, FilePanel, InstallPanel, Sidebar, CopyButton 등
+├── lib/
+│   ├── payload.ts               # 항목에서 복사할 파일을 고르는 규칙
+│   ├── catalog-query.ts         # 검색·순위·주소 규칙
+│   ├── catalog.ts               # 콘텐츠 컬렉션 읽기
+│   └── remark-file-panel.ts     # 본문에서 파일 코드블록을 파일 패널 링크로 교체
+├── scripts/                     # 브라우저 동작: 검색, 복사, 상세 페이지
 ├── layouts/
 │   └── BaseLayout.astro
 ├── pages/
 │   ├── index.astro              # 카드 그리드 홈
 │   ├── [category]/[...slug].astro  # 상세 페이지
+│   ├── raw/[...path].ts         # 순수 파일 게시
 │   └── 404.astro
 └── styles/
     └── global.css               # Tailwind + 커스텀 prose

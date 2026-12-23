@@ -1,0 +1,73 @@
+---
+/** Ways to get the item onto a machine: the author's installer, or the single
+ *  SKILL.md straight into an agent's skill folder. */
+import CopyButton from '~/components/CopyButton.astro';
+import { SKILL_HOMES, saveCommand } from '~/lib/payload';
+import type { CatalogItem } from '~/lib/catalog';
+
+interface Props { item: CatalogItem }
+const { item } = Astro.props;
+const { install, payload, payloadHref } = item;
+const runnable = install?.kind === 'command';
+
+const skillName = payload?.skillName;
+const saveCommands = skillName && payloadHref
+  ? SKILL_HOMES.map(({ agent, dir }) => ({ agent, command: saveCommand(new URL(payloadHref, Astro.site).href, dir, skillName) }))
+  : [];
+---
+{(install || saveCommands.length > 0) && (
+  <section class="entry-section" aria-labelledby="install-heading">
+    <h2 id="install-heading" class="entry-heading">
+      <span data-lang="en">Install</span><span data-lang="ko">설치</span>
+    </h2>
+
+    {install && install.kind !== 'directions' && (
+      <div>
+        <h3 class="entry-subheading">
+          <span data-lang="en">{payload ? 'With the author’s command' : 'From your terminal'}</span>
+          <span data-lang="ko">{payload ? '제작자가 안내하는 명령' : '터미널에서 실행'}</span>
+        </h3>
+        <div class="command-row">
+          <code id="pc-install" tabindex="0" class="command">{install.text}</code>
+          {runnable && <CopyButton target="pc-install" ariaEn="Copy install command" ariaKo="설치 명령 복사" variant={payload ? 'ghost' : 'primary'} />}
+        </div>
+        {!runnable && (
+          <p class="mt-2 text-sm text-ink-600 dark:text-ink-300">
+            <span data-lang="en">Put in your own path before you run this.</span>
+            <span data-lang="ko">경로를 내 환경에 맞게 바꾼 뒤 실행하세요.</span>
+          </p>
+        )}
+        {install.note && (
+          <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" lang={/[가-힣]/.test(install.note) ? 'ko' : undefined}>{install.note}</p>
+        )}
+      </div>
+    )}
+    {install?.kind === 'directions' && <p lang="ko" class="text-base text-ink-700 dark:text-ink-200">{install.text}</p>}
+
+    {saveCommands.length > 0 && (
+      <div>
+        <h3 class="entry-subheading">
+          <span data-lang="en">Only this file, saved from the terminal</span>
+          <span data-lang="ko">이 파일만 터미널에서 저장</span>
+        </h3>
+        <fieldset class="segmented">
+          <legend class="sr-only"><span data-lang="en">Agent</span><span data-lang="ko">에이전트</span></legend>
+          {saveCommands.map(({ agent, command }, index) => (
+            <label>
+              <input type="radio" name="pc-skill-home" value={command} checked={index === 0} />
+              <span>{agent}</span>
+            </label>
+          ))}
+        </fieldset>
+        <div class="command-row">
+          <code id="pc-save-command" tabindex="0" class="command">{saveCommands[0].command}</code>
+          <CopyButton target="pc-save-command" ariaEn="Copy save command" ariaKo="저장 명령 복사" variant="ghost" />
+        </div>
+        <p class="mt-2 text-sm text-ink-600 dark:text-ink-300">
+          <span data-lang="en">This replaces an existing SKILL.md in that folder.</span>
+          <span data-lang="ko">같은 폴더에 SKILL.md가 이미 있으면 덮어씁니다.</span>
+        </p>
+      </div>
+    )}
+  </section>
+)}
