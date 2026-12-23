@@ -81,6 +81,10 @@ const homeHref = base + '/';
       const label = korean ? element.getAttribute('data-aria-ko') : element.getAttribute('data-aria-en');
       if (label) element.setAttribute('aria-label', label);
     });
+    // <option> cannot hold two language spans, so its text is swapped here.
+    document.querySelectorAll<HTMLOptionElement>('option[data-label-en]').forEach((option) => {
+      option.text = (korean ? option.dataset.labelKo : option.dataset.labelEn) ?? option.text;
+    });
     const root = document.documentElement;
     document.title = (korean ? root.dataset.titleKo : root.dataset.titleEn) || document.title;
     const description = (korean ? root.dataset.descriptionKo : root.dataset.descriptionEn) || '';

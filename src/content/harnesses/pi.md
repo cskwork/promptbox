@@ -37,7 +37,7 @@ cd ~/my-project
 pi
 ```
 
-promptbox 기본 구성 전체를 복원하려면 [`pi-setup`](/configs/pi-setup/)을 쓴다.
+promptbox 기본 구성 전체를 복원하려면 [`pi-setup`](../../configs/pi-setup/)을 쓴다.
 
 ## 함정
 

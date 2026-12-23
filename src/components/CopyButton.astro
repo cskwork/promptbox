@@ -1,43 +1,47 @@
 ---
 interface Props {
-  target: string;
-  label?: string;
+  /** What to copy: exactly one of an element id, literal text, or a file URL. */
+  target?: string;
+  text?: string;
+  url?: string;
   labelEn?: string;
   labelKo?: string;
+  /** Full accessible name, for places where the visible label repeats. */
+  ariaEn?: string;
+  ariaKo?: string;
   size?: 'sm' | 'md';
-  variant?: 'primary' | 'ghost';
+  variant?: 'primary' | 'ghost' | 'dark';
   class?: string;
 }
 const {
   target,
-  label,
-  labelEn = label || 'Copy',
-  labelKo = label || '복사',
+  text,
+  url,
+  labelEn = 'Copy',
+  labelKo = '복사',
+  ariaEn,
+  ariaKo,
   size = 'sm',
   variant = 'primary',
   class: className = '',
 } = Astro.props;
 
-const targetId = target.replace(/^#/, '');
-
-const sizes = {
-  sm: 'px-3 py-2 text-sm',
-  md: 'px-4 py-2.5 text-base',
-};
-const variants = {
-  primary: 'btn-primary',
-  ghost: 'btn-ghost',
-};
-const commandAttrs = {
-  command: '--copy',
-  commandfor: targetId,
-} as Record<string, string>;
+const sizes = { sm: 'px-3 py-2 text-sm', md: 'px-4 py-2.5 text-base' };
+const variants = { primary: 'btn-primary', ghost: 'btn-ghost', dark: 'btn-dark' };
+const source = {
+  ...(target && { command: '--copy', commandfor: target.replace(/^#/, '') }),
+  'data-copy-text': text,
+  'data-copy-url': url,
+} as Record<string, string | undefined>;
 ---
 <span class="pc-copy-wrap">
   <button
     type="button"
     class:list={['btn pc-copy', sizes[size], variants[variant], className]}
-    {...commandAttrs}
+    aria-label={ariaEn}
+    data-aria-en={ariaEn}
+    data-aria-ko={ariaKo}
+    {...source}
   >
     <svg class="pc-ico-copy h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />

@@ -5,20 +5,28 @@ import HowItWorks from '~/components/HowItWorks.astro';
 import DeveloperPicks from '~/components/DeveloperPicks.astro';
 import Card from '~/components/Card.astro';
 import CategoryIcon from '~/components/CategoryIcon.astro';
-import { getCollection } from 'astro:content';
-import { CATEGORY_META, CATEGORY_ORDER, type CategoryKey } from '~/content/config';
+import { CATEGORY_META, CATEGORY_ORDER } from '~/content/config';
+import { listedItems } from '~/lib/catalog';
 
-const COLLECTIONS: CategoryKey[] = [...CATEGORY_ORDER];
-const lists = await Promise.all(COLLECTIONS.map((c) => getCollection(c, (e: any) => !e.data.hidden)));
+const items = await listedItems();
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const grouped = COLLECTIONS.map((key, idx) => ({
+const grouped = CATEGORY_ORDER.map((key) => ({
   key,
   meta: CATEGORY_META[key],
-  entries: lists[idx].sort((a: any, b: any) => a.data.title.localeCompare(b.data.title, 'ko')),
-}));
+  entries: items.filter((item) => item.category === key),
+})).filter((group) => group.entries.length > 0);
 
-const total = grouped.reduce((acc, g) => acc + g.entries.length, 0);
-const categoryCount = grouped.filter((g) => g.entries.length > 0).length;
+const total = items.length;
+const categoryCount = grouped.length;
+
+// Tags that only repeat the category add nothing to a menu; rare ones stay reachable from entry pages.
+const MIN_TAG_USES = 4;
+const categoryTags = new Set(CATEGORY_ORDER.flatMap((key) => [key, key.replace(/s$/, ''), 'harness']));
+const tagCounts = new Map<string, number>();
+for (const tag of items.flatMap((item) => item.tags)) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+const commonTags = [...tagCounts]
+  .filter(([tag, uses]) => uses >= MIN_TAG_USES && !categoryTags.has(tag))
+  .sort(([a], [b]) => a.localeCompare(b));
 const currentHref = base + '/';
 ---
 
@@ -60,27 +68,50 @@ const currentHref = base + '/';
           <span data-lang="en">Search</span><span data-lang="ko">검색</span>
         </button>
       </form>
-      <nav class="catalog-shortcuts" aria-label="Jump to category" data-aria-en="Jump to category" data-aria-ko="카테고리 바로가기">
-        {grouped.filter(g => g.entries.length).map(group => (
-          <a href={`#${group.key}`} data-catalog-jump class="catalog-shortcut">
-            <span data-lang="en">{group.meta.label_en}</span><span data-lang="ko">{group.meta.label}</span>
-            <span class="tabular-nums text-ink-500 dark:text-ink-400">{group.entries.length}</span>
+      <div class="catalog-filters">
+        <nav class="catalog-shortcuts" aria-label="Filter by category" data-aria-en="Filter by category" data-aria-ko="카테고리로 거르기">
+          <a href="#catalog" data-category-filter="" aria-current="true" class="catalog-shortcut">
+            <span data-lang="en">All</span><span data-lang="ko">전체</span>
+            <span data-count class="catalog-shortcut-count">{total}</span>
           </a>
-        ))}
-      </nav>
+          {grouped.map((group) => (
+            <a href={`#${group.key}`} data-category-filter={group.key} class="catalog-shortcut">
+              <span data-lang="en">{group.meta.label_en}</span><span data-lang="ko">{group.meta.label}</span>
+              <span data-count class="catalog-shortcut-count">{group.entries.length}</span>
+            </a>
+          ))}
+        </nav>
+        <div class="js-only flex flex-wrap items-center gap-2">
+          <label for="pc-tag-filter" class="text-sm font-medium text-ink-600 dark:text-ink-300">
+            <span data-lang="en">Tag</span><span data-lang="ko">태그</span>
+          </label>
+          <select id="pc-tag-filter" class="tag-select" autocomplete="off">
+            <option value="" data-label-en="Any tag" data-label-ko="모든 태그">Any tag</option>
+            {commonTags.map(([tag, uses]) => <option value={tag}>#{tag} ({uses})</option>)}
+          </select>
+          <button id="pc-clear-filters" type="button" hidden class="btn btn-ghost px-3 text-sm">
+            <span data-lang="en">Clear filters</span><span data-lang="ko">필터 초기화</span>
+          </button>
+        </div>
+      </div>
     </div>
 
-    <div id="pc-catalog-empty" class="hidden rounded-xl border border-dashed border-ink-300 px-6 py-12 text-center dark:border-ink-700">
+    <div id="pc-catalog-empty" hidden class="rounded-xl border border-dashed border-ink-300 px-6 py-12 text-center dark:border-ink-700">
       <h3 class="text-lg font-semibold text-ink-900 dark:text-ink-50">
-        <span data-lang="en">No matching tools</span><span data-lang="ko">검색 결과가 없습니다</span>
+        <span data-lang="en">No items match these filters</span><span data-lang="ko">조건에 맞는 항목이 없습니다</span>
       </h3>
       <p class="mt-2 text-base text-ink-600 dark:text-ink-300">
-        <span data-lang="en">Try a different task, tool name, or tag.</span>
-        <span data-lang="ko">다른 작업, 도구 이름 또는 태그로 검색해 보세요.</span>
+        <span data-lang="en">Every word has to appear in the title, summary, or tags. Try fewer words.</span>
+        <span data-lang="ko">입력한 단어가 제목, 요약, 태그에 모두 있어야 합니다. 단어 수를 줄여 보세요.</span>
       </p>
-      <button id="pc-clear-search" class="btn btn-ghost mt-5 px-5 py-2.5 text-base" type="button">
-        <span data-lang="en">Clear search</span><span data-lang="ko">검색 초기화</span>
-      </button>
+      <div class="mt-5 flex flex-wrap justify-center gap-3">
+        <button id="pc-search-all" hidden class="btn btn-primary px-5 text-base" type="button">
+          <span data-lang="en">Search every category</span><span data-lang="ko">모든 카테고리에서 찾기</span>
+        </button>
+        <button id="pc-clear-search" class="btn btn-ghost px-5 text-base" type="button">
+          <span data-lang="en">Show all items</span><span data-lang="ko">전체 항목 보기</span>
+        </button>
+      </div>
     </div>
 
     <div class="space-y-10">
@@ -91,7 +122,7 @@ const currentHref = base + '/';
             <h3 class="text-xl font-semibold text-ink-900 dark:text-ink-50">
               <span data-lang="en">{group.meta.label_en}</span><span data-lang="ko">{group.meta.label}</span>
             </h3>
-            <span class="rounded-full bg-ink-100/90 px-2.5 py-0.5 font-mono text-sm font-medium tabular-nums text-ink-600 dark:bg-ink-800/90 dark:text-ink-200">
+            <span data-count class="rounded-full bg-ink-100/90 px-2.5 py-0.5 font-mono text-sm font-medium tabular-nums text-ink-600 dark:bg-ink-800/90 dark:text-ink-200">
               {group.entries.length}
             </span>
             <p class="w-full text-[0.9375rem] leading-relaxed text-ink-600 sm:w-auto sm:flex-1 sm:ps-1 dark:text-ink-300">
@@ -99,27 +130,9 @@ const currentHref = base + '/';
             </p>
           </div>
 
-          {group.entries.length === 0 ? (
-            <p class="rounded-xl border border-dashed border-ink-200 px-4 py-6 text-center text-base text-ink-600 dark:border-ink-800 dark:text-ink-300">
-              <span data-lang="en">Nothing here yet</span><span data-lang="ko">아직 항목이 없습니다</span>
-            </p>
-          ) : (
-            <div class="catalog-grid">
-              {group.entries.map((entry: any) => (
-                <Card
-                  href={`${base}/${group.key}/${entry.slug}/`}
-                  title={entry.data.title}
-                  titleEn={entry.data.title_en}
-                  summary={entry.data.summary}
-                  summaryEn={entry.data.summary_en}
-                  tags={entry.data.tags}
-                  source={entry.data.source}
-                  category={group.key}
-                  catalogItem
-                />
-              ))}
-            </div>
-          )}
+          <div class="catalog-grid">
+            {group.entries.map((item) => <Card item={item} />)}
+          </div>
         </section>
       ))}
     </div>

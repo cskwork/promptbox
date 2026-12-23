@@ -16,7 +16,7 @@ export const ONBOARDING_PICKS: OnboardingPick[] = [
  { category: "skills", slug: "verify" },
  { category: "skills", slug: "create-verification-skill" },
  { category: "skills", slug: "unslop" },
- { category: "skills", slug: "diagnose" },
+ { category: "skills", slug: "diagnosing-bugs" },
  { category: "skills", slug: "tdd" },
  { category: "skills", slug: "domain-modeling" },
  { category: "skills", slug: "grill-with-docs" },

@@ -17,7 +17,7 @@ const { total, categoryCount } = Astro.props;
     </h1>
     <p class="mt-4 max-w-[65ch] text-pretty text-[1.0625rem] leading-[1.6] text-ink-600 dark:text-ink-300">
       <span data-lang="en">Prompts, skills, hooks, and configs for Claude Code, Codex, Gemini CLI, and other AI coding agents, curated in one place.
-      Browse without installing anything, then <strong class="font-semibold text-ink-900 dark:text-ink-50">copy the original</strong> and use it as-is.</span>
+      Browse without installing anything, then <strong class="font-semibold text-ink-900 dark:text-ink-50">copy the exact file</strong> your agent reads.</span>
       <span data-lang="ko">Claude Code · Codex · Gemini CLI 등 AI 코딩 에이전트에 바로 붙여 넣는 프롬프트·스킬·훅·설정을 한곳에 모았습니다.
       설치 없이 둘러보고, 마음에 드는 항목의 <strong class="font-semibold text-ink-900 dark:text-ink-50">원문을 복사</strong>해 그대로 쓰세요.</span>
     </p>
@@ -51,11 +51,11 @@ const { total, categoryCount } = Astro.props;
     </div>
     <div class="space-y-2.5 p-4 text-sm">
       <p class="text-ink-400"><span data-lang="en"># 1 · choose a tool</span><span data-lang="ko"># 1 · 카테고리에서 도구를 고르고</span></p>
-      <p class="break-all"><span class="text-accent-400">$</span> open promptbox/skills/<span class="text-ink-50">diagnose</span></p>
-      <p class="text-ink-400"><span data-lang="en"># 2 · copy the original source</span><span data-lang="ko"># 2 · 상세 페이지에서 원문을 복사한 뒤</span></p>
-      <p class="break-all"><span class="text-accent-400">$</span> pbpaste &gt; ~/.claude/skills/diagnose/<span class="text-ink-50">SKILL.md</span></p>
+      <p class="break-all"><span class="text-accent-400">$</span> open promptbox/skills/<span class="text-ink-50">tdd</span></p>
+      <p class="text-ink-400"><span data-lang="en"># 2 · copy SKILL.md</span><span data-lang="ko"># 2 · SKILL.md를 복사한 뒤</span></p>
+      <p class="break-all"><span class="text-accent-400">$</span> pbpaste &gt; ~/.claude/skills/tdd/<span class="text-ink-50">SKILL.md</span></p>
       <p class="text-ink-400"><span data-lang="en"># 3 · use it in your agent</span><span data-lang="ko"># 3 · 에이전트에서 바로 호출</span></p>
-      <p><span class="text-accent-400">&gt;</span> /diagnose <span class="caret"></span></p>
+      <p><span class="text-accent-400">&gt;</span> /tdd <span class="caret"></span></p>
     </div>
   </div>
 </section>

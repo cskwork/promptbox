@@ -1,181 +1,277 @@
-export function initCatalogSearch() {
-  const sidebarInput = document.querySelector<HTMLInputElement>('#pc-search');
-  const catalogInput = document.querySelector<HTMLInputElement>('#pc-catalog-search');
-  const inputs = [sidebarInput, catalogInput].filter((input): input is HTMLInputElement => Boolean(input));
-  const navBody = document.getElementById('pc-nav-body');
-  const navToggle = document.getElementById('pc-nav-toggle');
-  const navGroups = [...document.querySelectorAll<HTMLDetailsElement>('[data-pc-group]')];
-  const items = [...document.querySelectorAll<HTMLAnchorElement>('[data-pc-item]')].map((link) => ({
+/** Connects the catalogue rules to the page: the sidebar list (every page) and
+ *  the filter bar with its cards (home only). */
+import {
+  EMPTY_FILTER,
+  filterFromParams,
+  filterToSearch,
+  isFiltered,
+  normalize,
+  search,
+  type CatalogFilter,
+  type CatalogRecord,
+} from '../lib/catalog-query';
+
+const isKorean = () => document.documentElement.lang === 'ko';
+const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+const setCount = (root: Element, count: number) => {
+  const target = root.querySelector('[data-count]');
+  if (target) target.textContent = String(count);
+};
+// Confirming a Hangul syllable fires Enter too; Safari reports it as keyCode 229.
+const isComposing = (event: KeyboardEvent) => event.isComposing || event.keyCode === 229;
+
+function readRecords() {
+  return [...document.querySelectorAll<HTMLAnchorElement>('[data-pc-item]')].map((link) => ({
     link,
     row: link.parentElement!,
-    keywords: link.dataset.pcKeywords || '',
-    href: link.getAttribute('href')!,
+    record: {
+      id: link.getAttribute('href')!,
+      category: link.dataset.pcCategory!,
+      title: link.dataset.pcTitle!,
+      tags: link.dataset.pcTags!.split(' '),
+      text: link.dataset.pcText!,
+    } satisfies CatalogRecord,
   }));
-  const cards = [...document.querySelectorAll<HTMLElement>('[data-catalog-item]')];
-  const catalogGroups = [...document.querySelectorAll<HTMLElement>('[data-catalog-group]')].map((group) => ({
+}
+
+function initNavToggle() {
+  const body = byId('pc-nav-body');
+  const toggle = byId('pc-nav-toggle');
+  const setOpen = (open: boolean) => {
+    body?.classList.toggle('is-open', open);
+    toggle?.setAttribute('aria-expanded', String(open));
+    toggle?.querySelector('.pc-nav-chev')?.classList.toggle('rotate-180', open);
+  };
+  toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  body?.closest('.site-sidebar')?.classList.add('is-enhanced');
+  return setOpen;
+}
+
+function initSidebar(items: ReturnType<typeof readRecords>) {
+  const groups = [...document.querySelectorAll<HTMLDetailsElement>('[data-pc-group]')].map((group) => ({
     group,
-    cards: cards.filter((card) => card.closest('[data-catalog-group]') === group),
+    rows: [...group.querySelectorAll('li')],
   }));
-  const navRows = navGroups.map((group) => ({ group, rows: [...group.querySelectorAll('li')] }));
-  const savedOpen = new Set<HTMLDetailsElement>();
-  let query = '';
+  const openBefore = new Set<HTMLDetailsElement>();
+  let searching = false;
+
+  return (query: string): number => {
+    const active = Boolean(normalize(query));
+    const matches = new Set(search(items.map((i) => i.record), { ...EMPTY_FILTER, query }).map((r) => r.id));
+    if (active && !searching) {
+      openBefore.clear();
+      groups.forEach(({ group }) => group.open && openBefore.add(group));
+    }
+    items.forEach(({ row, record }) => (row.hidden = !matches.has(record.id)));
+    groups.forEach(({ group, rows }) => {
+      const shown = rows.filter((row) => !row.hidden).length;
+      group.hidden = !shown;
+      setCount(group, shown);
+      if (active) group.open = !group.hidden;
+      else if (searching) group.open = openBefore.has(group);
+    });
+    searching = active;
+    byId('pc-noresults')?.classList.toggle('hidden', matches.size > 0);
+    return matches.size;
+  };
+}
+
+/** Entry pages: the search box only narrows the sidebar list. */
+function initSidebarSearch(
+  input: HTMLInputElement,
+  items: ReturnType<typeof readRecords>,
+  filterSidebar: (query: string) => number,
+  setNavOpen: (open: boolean) => void,
+) {
+  const count = byId('pc-search-count');
+  const apply = () => {
+    const query = input.value;
+    const matches = filterSidebar(query);
+    const active = Boolean(normalize(query));
+    if (active) setNavOpen(true);
+    if (!count) return;
+    count.classList.toggle('hidden', !active);
+    count.textContent = !active
+      ? ''
+      : isKorean()
+        ? `${matches}개 검색 결과`
+        : `${matches} ${matches === 1 ? 'result' : 'results'}`;
+  };
+  input.addEventListener('input', apply);
+  input.addEventListener('keydown', (event) => {
+    if (isComposing(event) || event.key !== 'Escape') return;
+    event.preventDefault();
+    input.value = '';
+    apply();
+  });
+  input.form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    apply();
+    if (normalize(input.value)) items.find(({ row }) => !row.hidden)?.link.focus();
+  });
+  document.addEventListener('pc-language-change', apply);
+  if (input.value) apply();
+}
+
+/** Home: search, category and tag narrow the cards, and the URL records them. */
+function initCatalog(
+  input: HTMLInputElement,
+  records: CatalogRecord[],
+  filterSidebar: (query: string) => number,
+) {
+  const cards = new Map(
+    [...document.querySelectorAll<HTMLElement>('[data-catalog-item]')].map((card) => [card.dataset.catalogItem!, card]),
+  );
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-catalog-group]')];
+  const groupList = groups[0].parentElement!;
+  const chips = [...document.querySelectorAll<HTMLAnchorElement>('[data-category-filter]')];
+  const tagSelect = byId<HTMLSelectElement>('pc-tag-filter')!;
+  const categories = groups.map((group) => group.id);
+  const tags = [...new Set(records.flatMap((record) => record.tags))];
+  const clearButton = byId('pc-clear-filters');
+  const widenButton = byId('pc-search-all');
+  let filter: CatalogFilter = EMPTY_FILTER;
   let announceTimer: number | undefined;
 
-  function setNavOpen(open: boolean) {
-    navBody?.classList.toggle('is-open', open);
-    navToggle?.setAttribute('aria-expanded', String(open));
-    navToggle?.querySelector('.pc-nav-chev')?.classList.toggle('rotate-180', open);
-  }
-  navToggle?.addEventListener('click', () => setNavOpen(navToggle.getAttribute('aria-expanded') !== 'true'));
-
-  function updateStatusText(matchCount: number, activeQuery: string) {
-    const korean = document.documentElement.lang === 'ko';
-    const count = document.getElementById('pc-catalog-count');
-    if (count) {
-      count.textContent = activeQuery
-        ? korean
-          ? `${matchCount}개 검색 결과`
-          : `${matchCount} ${matchCount === 1 ? 'result' : 'results'}`
-        : korean
-          ? `${items.length}개 항목`
-          : `${items.length} items`;
-    }
-    const navCount = document.getElementById('pc-search-count');
-    if (navCount) {
-      navCount.classList.toggle('hidden', !activeQuery);
-      navCount.textContent = activeQuery
-        ? korean
-          ? `${matchCount}개 검색 결과`
-          : `${matchCount} ${matchCount === 1 ? 'result' : 'results'}`
-        : '';
-    }
+  function announce(matches: number) {
+    const count = byId('pc-catalog-count');
+    if (!count) return;
+    const total = records.length;
+    const text = isFiltered(filter)
+      ? isKorean() ? `${total}개 중 ${matches}개` : `${matches} of ${total} items`
+      : isKorean() ? `${total}개 항목` : `${total} items`;
+    if (count.textContent?.trim() !== text) count.textContent = text;
   }
 
-  function filter(value: string, immediateAnnounce = false) {
-    const nextQuery = value.trim().toLowerCase();
-    if (!query && nextQuery) {
-      savedOpen.clear();
-      navGroups.filter((group) => group.open).forEach((group) => savedOpen.add(group));
-    }
-    const wasSearching = Boolean(query);
-    query = nextQuery;
-    inputs.forEach((input) => {
-      if (input.value !== value) input.value = value;
+  function showResults(results: CatalogRecord[]) {
+    const shown = new Set(results.map((record) => record.id));
+    cards.forEach((card, id) => (card.hidden = !shown.has(id)));
+    // Moving the elements keeps reading and tab order equal to the visual order.
+    const ranked = normalize(filter.query) ? results : records;
+    ranked.forEach(({ id }) => {
+      const card = cards.get(id)!;
+      card.parentElement!.append(card);
     });
-    const matches = new Set<string>();
-    items.forEach((item) => {
-      const match = !query || item.keywords.includes(query);
-      item.row.hidden = !match;
-      if (match) matches.add(item.href);
+    const order = new Set([...ranked.map((record) => record.category), ...categories]);
+    order.forEach((id) => {
+      const group = groups.find((candidate) => candidate.id === id)!;
+      const count = results.filter((record) => record.category === id).length;
+      groupList.append(group);
+      group.hidden = !count;
+      setCount(group, count);
     });
-    navRows.forEach(({ group, rows }) => {
-      group.hidden = !rows.some((row) => !row.hidden);
-      if (query) group.open = !group.hidden;
-      else if (wasSearching) group.open = savedOpen.has(group);
-    });
-    cards.forEach((card) => {
-      card.hidden = !matches.has(card.dataset.catalogItem!);
-    });
-    catalogGroups.forEach(({ group, cards: groupCards }) => {
-      group.hidden = !groupCards.some((card) => !card.hidden);
-    });
-    document.getElementById('pc-noresults')?.classList.toggle('hidden', matches.size > 0 || !query);
-    document.getElementById('pc-catalog-empty')?.classList.toggle('hidden', matches.size > 0 || !query);
+  }
 
+  function showControls(matches: number) {
+    if (input.value !== filter.query) input.value = filter.query;
+    // Chip counts answer "how many would I see there?" for the current words and tag.
+    const everywhere = search(records, { ...filter, category: '' });
+    chips.forEach((chip) => {
+      const category = chip.dataset.categoryFilter!;
+      const count = everywhere.filter((record) => !category || record.category === category).length;
+      setCount(chip, count);
+      chip.toggleAttribute('data-empty', !count);
+      if (category === filter.category) chip.setAttribute('aria-current', 'true');
+      else chip.removeAttribute('aria-current');
+    });
+    // Entry pages link to every tag; the menu lists only the common ones.
+    if (filter.tag && ![...tagSelect.options].some((option) => option.value === filter.tag)) {
+      tagSelect.add(new Option(`#${filter.tag}`, filter.tag));
+    }
+    tagSelect.value = filter.tag;
+    if (clearButton) clearButton.hidden = !isFiltered(filter);
+    byId('pc-catalog-empty')!.hidden = matches > 0;
+    if (widenButton) widenButton.hidden = matches > 0 || everywhere.length === 0;
+  }
+
+  function apply(next: CatalogFilter, history: 'push' | 'replace' | 'none', announceNow = true) {
+    filter = next;
+    const results = search(records, filter);
+    showResults(results);
+    showControls(results.length);
+    filterSidebar(filter.query);
+
+    if (history !== 'none') {
+      const url = location.pathname + filterToSearch(filter) + (isFiltered(filter) ? '' : location.hash);
+      if (url !== location.pathname + location.search + location.hash) {
+        window.history[history === 'push' ? 'pushState' : 'replaceState'](null, '', url);
+      }
+    }
     window.clearTimeout(announceTimer);
-    if (immediateAnnounce || !query) {
-      updateStatusText(matches.size, query);
-    } else {
-      announceTimer = window.setTimeout(() => updateStatusText(matches.size, query), 200);
-    }
-    return matches.size;
+    if (announceNow) announce(results.length);
+    else announceTimer = window.setTimeout(() => announce(results.length), 200);
+    return results;
   }
 
-  function focusFirstResult(input: HTMLInputElement) {
-    const firstCardLink = cards
-      .find((card) => !card.hidden)
-      ?.querySelector<HTMLAnchorElement>('a.card-link');
-    const firstNavLink = items.find((item) => !item.row.hidden)?.link;
-    if (input === catalogInput && firstCardLink) {
-      firstCardLink.focus();
-    } else if (firstNavLink) {
-      setNavOpen(true);
-      firstNavLink.focus();
-    } else {
-      document.getElementById('pc-clear-search')?.focus();
-    }
-  }
-
-  function syncLanguage() {
-    inputs.forEach((input) => {
-      input.placeholder =
-        (document.documentElement.lang === 'ko' ? input.dataset.placeholderKo : input.dataset.placeholderEn) || '';
-    });
-    filter(catalogInput?.value || sidebarInput?.value || '', true);
-  }
-
-  inputs.forEach((input) => {
-    const form = input.closest<HTMLFormElement>('form.pc-search-form');
-
-    form?.addEventListener('submit', (event) => {
+  input.addEventListener('input', () => apply({ ...filter, query: input.value }, 'replace', false));
+  input.addEventListener('keydown', (event) => {
+    if (isComposing(event) || event.key !== 'Escape') return;
+    event.preventDefault();
+    apply({ ...filter, query: '' }, 'replace');
+  });
+  input.form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const [best] = apply({ ...filter, query: input.value }, 'replace');
+    if (!normalize(filter.query)) return;
+    if (best) cards.get(best.id)?.querySelector<HTMLAnchorElement>('a.card-link')?.focus();
+    else (widenButton?.hidden === false ? widenButton : byId('pc-clear-search'))?.focus();
+  });
+  tagSelect.addEventListener('change', () => apply({ ...filter, tag: tagSelect.value }, 'push'));
+  chips.forEach((chip) =>
+    chip.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      if (input === sidebarInput && input.value.trim()) setNavOpen(true);
-      const count = filter(input.value, true);
-      if (query && count > 0) {
-        focusFirstResult(input);
-      } else if (query && count === 0) {
-        document.getElementById('pc-clear-search')?.focus();
-      }
-    });
-
-    input.addEventListener('input', () => {
-      if (input === sidebarInput && input.value) setNavOpen(true);
-      filter(input.value);
-    });
-
-    input.addEventListener('keydown', (event) => {
-      // IME-safe handling (Korean/Japanese/Chinese composition confirmation + Safari WebKit keyCode 229 fallback).
-      if (event.isComposing || event.keyCode === 229) return;
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        filter('', true);
-      } else if (event.key === 'Enter') {
-        event.preventDefault();
-        if (form) form.requestSubmit();
-        else {
-          const count = filter(input.value, true);
-          if (query && count > 0) focusFirstResult(input);
-        }
-      }
-    });
+      apply({ ...filter, category: chip.dataset.categoryFilter! }, 'push');
+    }),
+  );
+  [clearButton, byId('pc-clear-search')].forEach((button) =>
+    button?.addEventListener('click', () => {
+      apply(EMPTY_FILTER, 'push');
+      input.focus();
+    }),
+  );
+  widenButton?.addEventListener('click', () => {
+    apply({ ...filter, category: '' }, 'push');
+    input.focus();
   });
 
-  document.getElementById('pc-clear-search')?.addEventListener('click', () => {
-    filter('', true);
-    (catalogInput || sidebarInput)?.focus();
+  // Section links (#skills, #catalog) promise the whole section, so drop filters first.
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
+    if (!link || event.defaultPrevented) return;
+    const { pathname, hash } = new URL(link.href);
+    if (pathname !== location.pathname) return;
+    if (hash === '#catalog' || categories.includes(hash.slice(1))) apply(EMPTY_FILTER, 'replace');
   });
+
+  const applyUrl = () => apply(filterFromParams(new URLSearchParams(location.search), categories, tags), 'none');
+  window.addEventListener('popstate', applyUrl);
+  document.addEventListener('pc-language-change', () => announce(search(records, filter).length));
+  applyUrl();
+}
+
+export function initCatalogSearch() {
+  const items = readRecords();
+  const setNavOpen = initNavToggle();
+  const filterSidebar = initSidebar(items);
+  const catalogInput = byId<HTMLInputElement>('pc-catalog-search');
+  const sidebarInput = byId<HTMLInputElement>('pc-search');
+
+  if (catalogInput) initCatalog(catalogInput, items.map((item) => item.record), filterSidebar);
+  if (sidebarInput) initSidebarSearch(sidebarInput, items, filterSidebar, setNavOpen);
+
+  const inputs = [catalogInput, sidebarInput].filter((input): input is HTMLInputElement => Boolean(input));
+  const syncPlaceholders = () =>
+    inputs.forEach((input) => {
+      input.placeholder = (isKorean() ? input.dataset.placeholderKo : input.dataset.placeholderEn) ?? '';
+    });
+  document.addEventListener('pc-language-change', syncPlaceholders);
+  syncPlaceholders();
 
   document.addEventListener('keydown', (event) => {
-    if (event.isComposing || event.keyCode === 229) return;
-    if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
-    const target = event.target as HTMLElement | null;
-    if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (isComposing(event) || event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+    if ((event.target as Element | null)?.closest('input, textarea, select, [contenteditable="true"]')) return;
     event.preventDefault();
-    (catalogInput || sidebarInput)?.focus();
+    inputs[0]?.focus();
   });
-
-  // Category links must recover their target after a search hides that section.
-  document.addEventListener('click', (event) => {
-    const link = (event.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href]');
-    if (!link || !catalogInput) return;
-    const destination = new URL(link.href);
-    if (destination.pathname !== location.pathname) return;
-    if (destination.hash === '#catalog' || catalogGroups.some(({ group }) => `#${group.id}` === destination.hash)) {
-      filter('', true);
-    }
-  });
-
-  document.addEventListener('pc-language-change', syncLanguage);
-  syncLanguage();
-  navBody?.closest('.site-sidebar')?.classList.add('is-enhanced');
 }

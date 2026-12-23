@@ -3,8 +3,7 @@ import '~/styles/global.css';
 import Header from '~/components/Header.astro';
 import Sidebar from '~/components/Sidebar.astro';
 import Footer from '~/components/Footer.astro';
-import { getCollection } from 'astro:content';
-import { CATEGORY_ORDER, type CategoryKey } from '~/content/config';
+import { listedItems } from '~/lib/catalog';
 
 interface Props {
   title: string;
@@ -21,28 +20,11 @@ const {
   currentHref,
 } = Astro.props;
 
-const COLLECTIONS: CategoryKey[] = [...CATEGORY_ORDER];
-const lists = await Promise.all(COLLECTIONS.map((c) => getCollection(c, (e: any) => !e.data.hidden)));
-
+const items = await listedItems();
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const safeBase = /^(\/[A-Za-z0-9._-]+)*$/.test(base) ? base : '';
 const ogImage = Astro.site ? new URL(`${safeBase}/og.png`, Astro.site).href : `${safeBase}/og.png`;
 const fontFaceCss = `@font-face{font-family:'Geist Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${safeBase}/fonts/geist-variable-latin.woff2) format('woff2-variations')}@font-face{font-family:'JetBrains Mono Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${safeBase}/fonts/jetbrains-mono-variable-latin.woff2) format('woff2-variations')}`;
-const items = lists.flatMap((entries, idx) => {
-  const category = COLLECTIONS[idx];
-  return entries.map((entry: any) => ({
-    slug: entry.slug,
-    title: entry.data.title,
-    titleEn: entry.data.title_en,
-    category,
-    order: entry.data.order ?? 100,
-    href: `${safeBase}/${category}/${entry.slug}/`,
-    keywords: [entry.data.title, entry.data.title_en, entry.data.summary, entry.data.summary_en, ...(entry.data.tags ?? [])]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase(),
-  }));
-});
 ---
 
 <!doctype html>
@@ -116,110 +98,9 @@ const items = lists.flatMap((entries, idx) => {
       </main>
     </div>
     <Footer />
-    <p id="pc-copy-status" class="sr-only" role="status" aria-live="polite"></p>
-
     <script>
-      const copyTimers = new WeakMap<HTMLButtonElement, number>();
-      let lastCopyAnnouncement = '';
-
-      function readCopyText(target: HTMLElement): string {
-        if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
-          return target.value;
-        }
-        // Read PRE/CODE or hidden payload mirrors via textContent to preserve exact bytes.
-        if (target.tagName === 'PRE' || target.tagName === 'CODE' || target.hidden) {
-          return target.textContent || '';
-        }
-        return target.innerText || target.textContent || '';
-      }
-
-      function reportCopy(button: HTMLButtonElement, ok: boolean) {
-        const siblingTip = button.nextElementSibling?.classList.contains('pc-copy-tip')
-          ? (button.nextElementSibling as HTMLElement)
-          : null;
-        const liveRegion = siblingTip ?? document.getElementById('pc-copy-status');
-        const korean = document.documentElement.lang === 'ko';
-
-        window.clearTimeout(copyTimers.get(button));
-        button.removeAttribute('data-copied');
-        button.removeAttribute('data-failed');
-
-        let message = ok
-          ? (korean ? '복사됨' : 'Copied')
-          : (korean ? '복사 실패 — 직접 선택해 복사하세요' : 'Copy failed — select and copy manually');
-        // VoiceOver skips identical consecutive announcements from the same live region.
-        if (message === lastCopyAnnouncement) message += '\u00A0';
-        lastCopyAnnouncement = message;
-
-        if (liveRegion) liveRegion.textContent = '';
-        void button.offsetWidth;
-        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
-        requestAnimationFrame(() => {
-          if (liveRegion) liveRegion.textContent = message;
-        });
-
-        copyTimers.set(
-          button,
-          window.setTimeout(() => {
-            button.removeAttribute('data-copied');
-            button.removeAttribute('data-failed');
-            if (liveRegion) liveRegion.textContent = '';
-          }, ok ? 2000 : 3500),
-        );
-      }
-
-      async function performCopy(button: HTMLButtonElement, target: HTMLElement) {
-        const text = readCopyText(target);
-        if (!text.trim()) {
-          reportCopy(button, false);
-          return;
-        }
-        try {
-          if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
-          await navigator.clipboard.writeText(text);
-          reportCopy(button, true);
-        } catch {
-          reportCopy(button, false);
-        }
-      }
-
-      // Native Invoker Commands (`command="--copy" commandfor="..."`) do not bubble: capture on document.
-      document.addEventListener(
-        'command',
-        (event) => {
-          const cmdEvent = event as Event & { command?: string; source?: Element | null };
-          if (cmdEvent.command !== '--copy') return;
-          const button = cmdEvent.source instanceof HTMLButtonElement ? cmdEvent.source : null;
-          const target = event.target instanceof HTMLElement ? event.target : null;
-          if (button && target) void performCopy(button, target);
-        },
-        true,
-      );
-
-      // Click fallback when Invoker Commands are unsupported, plus legacy markdown `.pc-copy[data-target]` buttons.
-      const hasCommandEvent = 'CommandEvent' in window;
-      document.addEventListener('click', (event) => {
-        if (event.defaultPrevented) return;
-        const origin = event.target instanceof Element ? event.target : null;
-        if (!origin) return;
-
-        if (!hasCommandEvent) {
-          const commandButton = origin.closest<HTMLButtonElement>('button[command="--copy"][commandfor]');
-          if (commandButton) {
-            const targetId = commandButton.getAttribute('commandfor');
-            const target = targetId ? document.getElementById(targetId) : null;
-            if (target) void performCopy(commandButton, target);
-            return;
-          }
-        }
-
-        const legacyButton = origin.closest<HTMLButtonElement>('.pc-copy[data-target]:not([commandfor])');
-        if (!legacyButton) return;
-        const targetSel = legacyButton.dataset.target;
-        if (!targetSel) return;
-        const target = document.querySelector<HTMLElement>(targetSel);
-        if (target) void performCopy(legacyButton, target);
-      });
+      import { initCopy } from '~/scripts/copy';
+      initCopy();
     </script>
   </body>
 </html>
