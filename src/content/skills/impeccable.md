@@ -3,7 +3,7 @@ title: Impeccable
 summary: "UI 설계·검토·다듬기, 접근성, 반응형 화면과 성능 개선을 돕는 디자인 스킬. pi 온보딩에 포함된 버전을 원문 그대로 제공합니다."
 summary_en: "A design skill for building, reviewing, and refining interfaces. Includes the exact skill shipped with the default pi setup."
 tags: [skill, design, frontend, accessibility, performance]
-source: https://github.com/cskwork/pi-setup-public/tree/main/skills/impeccable
+source: https://github.com/cskwork/pi-setup-public/tree/fdcef1e5dd068c27535b76d52bb1b6ee77b192f7/skills/impeccable
 license: Apache-2.0
 trigger: "/impeccable · UI 설계 · 디자인 검토 · 화면 다듬기 · 접근성 · 반응형 · 성능 개선"
 ---

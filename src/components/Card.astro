@@ -4,13 +4,13 @@ import type { CatalogItem } from '~/lib/catalog';
 
 interface Props { item: CatalogItem }
 const { item } = Astro.props;
-const { category, href, title, titleEn, summary, summaryEn, tags, source, payload, payloadHref, install } = item;
+const { category, href, title, titleEn, summary, summaryEn, tags, source, payload, payloadHref, install, next } = item;
 const installCommand = install?.kind === 'command' ? install.text : null;
 
 const sourceLabel = source && new URL(source).hostname.replace(/^www\./, '') + new URL(source).pathname.replace(/\/$/, '');
 
 // The button names what lands on the clipboard: a file, a prompt or a command.
-const fileLabel = payload && (category === 'prompts' ? { en: 'Prompt', ko: '프롬프트' } : { en: payload.filename, ko: payload.filename });
+const fileLabel = payload && (category === 'prompts' ? { en: 'prompt', ko: '프롬프트' } : { en: payload.filename, ko: payload.filename });
 ---
 <article class:list={['group glass-card catalog-card', `cat-${category}`]} data-catalog-item={href}>
   <div class="card-body">
@@ -51,20 +51,22 @@ const fileLabel = payload && (category === 'prompts' ? { en: 'Prompt', ko: '프�
       {payloadHref && fileLabel ? (
         <CopyButton
           url={payloadHref}
-          labelEn={fileLabel.en}
-          labelKo={fileLabel.ko}
+          labelEn={`Copy ${fileLabel.en}`}
+          labelKo={`${fileLabel.ko} 복사`}
           ariaEn={`Copy ${fileLabel.en} of ${titleEn}`}
           ariaKo={`${title} ${fileLabel.ko} 복사`}
+          next={next}
           variant="ghost"
           class="card-copy"
         />
       ) : installCommand && (
         <CopyButton
           text={installCommand}
-          labelEn="Install"
-          labelKo="설치 명령"
+          labelEn="Copy install command"
+          labelKo="설치 명령 복사"
           ariaEn={`Copy install command of ${titleEn}`}
           ariaKo={`${title} 설치 명령 복사`}
+          next={{ en: 'Paste it into a terminal to install.', ko: '터미널에 붙여 넣어 설치하세요.' }}
           variant="ghost"
           class="card-copy"
         />

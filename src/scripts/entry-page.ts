@@ -37,10 +37,15 @@ function initCodeBlockCopy() {
     pre.id ||= `pc-code-${index}`;
     const block = document.createElement('div');
     block.className = 'code-block';
+    const place = pre.previousElementSibling;
     pre.replaceWith(block);
     const control = template.content.cloneNode(true) as DocumentFragment;
     control.querySelector('button')?.setAttribute('commandfor', pre.id);
-    block.append(pre, control);
+    const bar = document.createElement('div');
+    bar.className = 'code-bar';
+    if (place?.matches('.code-place')) bar.append(place);
+    bar.append(control);
+    block.append(bar, pre);
   });
 }
 

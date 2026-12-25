@@ -78,7 +78,7 @@ const homeHref = base + '/';
                   data-pc-category={entry.category}
                   data-pc-title={[...new Set([entry.title, entry.titleEn, entry.slug])].join(' ')}
                   data-pc-tags={entry.tags.join(' ')}
-                  data-pc-text={`${entry.summary} ${entry.summaryEn}`}
+                  data-pc-text={entry.searchText}
                   aria-current={entry.href === currentHref ? 'page' : undefined}
                   class:list={['nav-entry', entry.href === currentHref && 'is-current']}
                 >

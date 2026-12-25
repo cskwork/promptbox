@@ -4,7 +4,7 @@ const homeHref = base + '/';
 ---
 
 <header class="site-header">
-  <div class="flex min-h-14 w-full items-center justify-between gap-2 px-4 py-1 lg:px-6">
+  <div class="flex min-h-14 w-full items-center justify-between gap-1 px-3 py-1 sm:px-4 lg:px-6">
     <a
       href={homeHref}
       class="inline-flex min-h-11 items-center gap-2.5 rounded-md px-1 font-mono font-semibold tracking-tight"
@@ -18,10 +18,10 @@ const homeHref = base + '/';
           <line x1="11" y1="16" x2="17" y2="16" />
         </svg>
       </span>
-      <span class="text-base text-ink-900 dark:text-ink-50">promptbox</span>
+      <span class="whitespace-nowrap text-base text-ink-900 dark:text-ink-50">promptbox</span>
     </a>
 
-    <nav class="flex flex-wrap items-center gap-1 sm:gap-2" aria-label="Primary" data-aria-en="Primary" data-aria-ko="주요">
+    <nav class="flex items-center sm:gap-2" aria-label="Primary" data-aria-en="Primary" data-aria-ko="주요">
       <a
         href={base + '/#how-it-works'}
         class="hidden min-h-11 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-ink-600 transition-colors hover:bg-white/70 hover:text-accent-700 dark:text-ink-300 dark:hover:bg-ink-800/60 dark:hover:text-accent-400 sm:inline-flex"
@@ -31,10 +31,9 @@ const homeHref = base + '/';
       <button
         id="pc-language-toggle"
         type="button"
-        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2.5 font-mono text-sm font-semibold text-ink-600 transition-colors hover:bg-white/70 hover:text-accent-700 dark:text-ink-300 dark:hover:bg-ink-800/60 dark:hover:text-accent-400"
-        aria-label="한국어로 전환"
+        class="inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-md px-2 text-sm font-medium text-ink-600 sm:px-2.5 transition-colors hover:bg-white/70 hover:text-accent-700 dark:text-ink-300 dark:hover:bg-ink-800/60 dark:hover:text-accent-400"
       >
-        <span data-lang="en">KO</span><span data-lang="ko">EN</span>
+        <span data-lang="en" lang="ko">한국어</span><span data-lang="ko" lang="en">English</span>
       </button>
       <a
         href="https://github.com/cskwork/promptbox"
@@ -76,7 +75,6 @@ const homeHref = base + '/';
   const languageButton = document.getElementById('pc-language-toggle');
   const syncLanguage = () => {
     const korean = document.documentElement.lang === 'ko';
-    if (languageButton) languageButton.setAttribute('aria-label', korean ? 'Switch to English' : '한국어로 전환');
     document.querySelectorAll('[data-aria-en]').forEach((element) => {
       const label = korean ? element.getAttribute('data-aria-ko') : element.getAttribute('data-aria-en');
       if (label) element.setAttribute('aria-label', label);

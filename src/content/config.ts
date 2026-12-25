@@ -25,6 +25,8 @@ const prompts = defineCollection({
     ...baseFields,
     use_case: z.string().optional(),
     use_case_en: z.string().optional(),
+    // Most prompts work in any AI chat; a setup prompt needs an agent that can run commands.
+    paste_into: z.enum(["chat", "coding-agent"]).default("chat"),
   }),
 });
 
@@ -168,83 +170,81 @@ export const CATEGORY_META: Record<CategoryKey, CategoryMeta> = {
   prompts: {
     label: "프롬프트",
     label_en: "Prompts",
-    blurb: "LLM 채팅창에 그대로 붙여넣어 쓰는 프롬프트 템플릿.",
-    blurb_en: "Copy-paste prompt templates for any AI chat.",
+    blurb: "AI 채팅창에 붙여 넣으면 바로 쓸 수 있는 글입니다. 따로 설치하지 않습니다.",
+    blurb_en:
+      "Text you paste into an AI chat. There is nothing to install.",
     icon: "prompt",
     hue: "prompts",
   },
   skills: {
     label: "스킬",
     label_en: "Skills",
-    blurb:
-      "에이전트에게 한 가지 작업을 가르치는 설명서(SKILL.md). 특정 문장에 자동 발동한다.",
+    blurb: "코딩 에이전트에게 작업 방법을 알려 주는 파일(SKILL.md)입니다. 컴퓨터의 스킬 폴더에 저장해 씁니다.",
     blurb_en:
-      "Single-purpose playbooks (SKILL.md) that teach an agent one task, auto-triggered by a phrase.",
+      "Files (SKILL.md) that teach a coding agent one task. You save them in the agent’s skills folder.",
     icon: "skill",
     hue: "skills",
   },
   plugins: {
     label: "플러그인",
     label_en: "Plugins",
-    blurb: "여러 스킬·명령을 하나로 묶어 한 번에 설치하는 패키지.",
-    blurb_en: "Bundles of skills and commands you install in one shot.",
+    blurb: "여러 스킬과 명령을 묶은 꾸러미입니다. 코딩 에이전트에 한 번에 설치합니다.",
+    blurb_en:
+      "Bundles of skills and commands. You install them into a coding agent in one go.",
     icon: "plugin",
     hue: "plugins",
   },
   harnesses: {
     label: "하네스",
     label_en: "Harnesses",
-    blurb: "코딩 에이전트 그 자체, 또는 그 위에 얹는 실행 워크플로우 레이어.",
+    blurb: "코딩 에이전트 프로그램, 또는 에이전트의 작업 순서를 잡아 주는 도구입니다. 터미널에서 설치합니다.",
     blurb_en:
-      "The coding agent itself, or a workflow layer that runs on top of one.",
+      "The coding agent itself, or a tool that sets the order it works in. You install it from a terminal.",
     icon: "harness",
     hue: "harnesses",
   },
   hooks: {
     label: "훅",
     label_en: "Hooks",
-    blurb:
-      "도구 실행 전후에 끼어들어 막거나 다듬는 자동 스크립트 (예: 위험한 git 명령 차단).",
+    blurb: "코딩 에이전트가 명령을 실행하기 직전이나 직후에 자동으로 도는 스크립트입니다. 위험한 git 명령을 막을 때 씁니다.",
     blurb_en:
-      "Scripts that fire before or after a tool runs to block or polish it (e.g. stop a dangerous git command).",
+      "Scripts that run just before or after an agent’s command, for example to stop a dangerous git command.",
     icon: "hook",
     hue: "hooks",
   },
   configs: {
     label: "설정 파일",
     label_en: "Configs",
-    blurb:
-      "에이전트가 시작할 때 통째로 읽는 시스템 프롬프트 파일 (CLAUDE.md · AGENTS.md).",
+    blurb: "코딩 에이전트가 시작할 때 읽는 작업 규칙 파일(CLAUDE.md, AGENTS.md)입니다. 정해진 위치에 저장합니다.",
     blurb_en:
-      "Whole-file system prompts an agent loads at startup (CLAUDE.md, AGENTS.md).",
+      "Rule files an agent reads at startup (CLAUDE.md, AGENTS.md). You save them in a fixed location.",
     icon: "config",
     hue: "configs",
   },
   mcps: {
     label: "MCP",
     label_en: "MCP",
-    blurb: "에이전트에 외부 도구·데이터를 연결하는 MCP 서버 설정.",
+    blurb: "코딩 에이전트를 외부 도구나 데이터에 연결하는 MCP 서버입니다. 에이전트의 설정 파일에 추가합니다.",
     blurb_en:
-      "MCP server snippets that wire external tools and data into your agent.",
+      "MCP servers that connect an agent to outside tools and data. You add them to the agent’s config file.",
     icon: "mcp",
     hue: "mcps",
   },
   tools: {
     label: "도구",
     label_en: "Tools",
-    blurb: "에이전트 작업을 돕는 별도 CLI·앱 (인덱서, 토큰 절약기 등).",
+    blurb: "컴퓨터에 설치해 코딩 에이전트와 함께 쓰는 명령줄 도구와 앱입니다.",
     blurb_en:
-      "Standalone CLIs and apps that assist agent work (indexers, token savers, …).",
+      "Command-line tools and apps you install and use alongside a coding agent.",
     icon: "tool",
     hue: "tools",
   },
   apps: {
     label: "오픈소스 앱",
     label_en: "Apps",
-    blurb:
-      "1인 기업·스타트업에 유용한 오픈소스 앱·프로덕트 — 위키, 프로젝트 관리, 회의록, 디자인 도구, 채용 도구 등.",
+    blurb: "직접 설치하거나 서버에 올려 쓰는 오픈소스 앱입니다. 위키, 프로젝트 관리, 회의록, 디자인 도구 등이 있습니다.",
     blurb_en:
-      "Open-source apps and products for startups and solo founders — wikis, project management, meeting tools, design editors, hiring tools.",
+      "Open-source apps you install or host yourself: wikis, project management, meeting notes, design editors.",
     icon: "app",
     hue: "apps",
   },

@@ -55,6 +55,8 @@ function report(button: HTMLButtonElement, outcome: Outcome) {
 
   const onCard = outcome === 'clipboard-failed' && button.closest('.catalog-card');
   let message = MESSAGES[onCard ? 'clipboard-failed-on-card' : outcome][korean ? 'ko' : 'en'];
+  const next = korean ? button.dataset.nextKo : button.dataset.nextEn;
+  if (ok && next) message = `${message}. ${next}`;
   // VoiceOver skips identical consecutive announcements from the same live region.
   if (message === lastAnnouncement) message += '\u00A0';
   lastAnnouncement = message;
@@ -70,7 +72,7 @@ function report(button: HTMLButtonElement, outcome: Outcome) {
       button.removeAttribute('data-copied');
       button.removeAttribute('data-failed');
       if (tip) tip.textContent = '';
-    }, ok ? 2000 : 5000),
+    }, ok && !next ? 2000 : 6000),
   );
 }
 

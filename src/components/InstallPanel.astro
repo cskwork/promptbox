@@ -2,7 +2,7 @@
 /** Ways to get the item onto a machine: the author's installer, or the single
  *  SKILL.md straight into an agent's skill folder. */
 import CopyButton from '~/components/CopyButton.astro';
-import { SKILL_HOMES, saveCommand } from '~/lib/payload';
+import { companionFiles, SKILL_HOMES, saveCommand } from '~/lib/payload';
 import type { CatalogItem } from '~/lib/catalog';
 
 interface Props { item: CatalogItem }
@@ -11,6 +11,7 @@ const { install, payload, payloadHref } = item;
 const runnable = install?.kind === 'command';
 
 const skillName = payload?.skillName;
+const missing = payload && companionFiles(payload);
 const saveCommands = skillName && payloadHref
   ? SKILL_HOMES.map(({ agent, dir }) => ({ agent, command: saveCommand(new URL(payloadHref, Astro.site).href, dir, skillName) }))
   : [];
@@ -66,6 +67,9 @@ const saveCommands = skillName && payloadHref
         <p class="mt-2 text-sm text-ink-600 dark:text-ink-300">
           <span data-lang="en">This replaces an existing SKILL.md in that folder.</span>
           <span data-lang="ko">같은 폴더에 SKILL.md가 이미 있으면 덮어씁니다.</span>
+          {missing && missing.paths.length > 0 && (
+            <><span data-lang="en"> It does not fetch the {missing.count === 1 ? 'other file' : missing.count ? `${missing.count} other files` : 'other files'} this skill needs.</span><span data-lang="ko"> 이 스킬에 필요한 다른 파일{missing.count ? ` ${missing.count}개` : ''}{missing.count ? '는' : '은'} 받지 않습니다.</span></>
+          )}
         </p>
       </div>
     )}

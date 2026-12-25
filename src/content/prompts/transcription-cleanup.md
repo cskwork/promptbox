@@ -1,5 +1,6 @@
 ---
-title: Transcription Cleanup
+title: 녹취록 다듬기
+title_en: Transcription Cleanup
 summary: 음성을 받아쓴 거친 텍스트를 사람이 읽기 좋게 다듬어 주는 프롬프트. 뜻과 말 순서는 그대로 두고 오타·구두점·"음, 어" 같은 군더더기만 정리합니다.
 summary_en: Cleans up rough speech-to-text transcripts by fixing typos, punctuation, and filler words — without changing the meaning or structure.
 tags: [transcription, cleanup, text-processing]
@@ -28,7 +29,9 @@ use_case_en: Clean up speech-to-text output from tools such as Whisper or Deepgr
 
 ## 사용법
 
-`${output}` 위치에 STT raw(가공 전 원본) 텍스트를 끼워 넣어 LLM에 전달한다. 응답에는 cleaned transcript(정리된 받아쓰기 결과)만 와야 한다 (시스템 프롬프트로 제약).
+채팅창에 붙여 넣은 다음, 마지막 줄의 `${output}`을 지우고 그 자리에 받아쓴 글을 넣어 보냅니다.
+
+프로그램에서 쓸 때는 `${output}` 위치에 STT raw(가공 전 원본) 텍스트를 끼워 넣어 LLM에 전달한다. 응답에는 cleaned transcript(정리된 받아쓰기 결과)만 와야 한다 (시스템 프롬프트로 제약).
 
 ## 원문 (copy-paste용)
 

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  codePlace,
   companionFiles,
+  folderFrom,
+  nextStep,
   parseFences,
   parseInstall,
   rawPath,
@@ -54,7 +57,7 @@ test('fences follow CommonMark closing rules and accept CRLF', () => {
 
 test('companion files are listed once, without web links', () => {
   const text = '[a](references/a.md) `references/a.md` [t](tests.md#x) `scripts/run.sh` [w](https://x.dev/readme.md)';
-  assert.deepEqual(companionFiles({ filename: 'SKILL.md', lang: 'markdown', text }), ['references/a.md', 'scripts/run.sh', 'tests.md']);
+  assert.deepEqual(companionFiles({ filename: 'SKILL.md', lang: 'markdown', text }), { paths: ['references/a.md', 'scripts/run.sh', 'tests.md'], count: 3 });
 });
 
 test('only values that run as typed count as install commands', () => {
@@ -98,4 +101,72 @@ test('the save command creates the skill folder before writing into it', () => {
     'mkdir -p ~/.claude/skills/demo && curl -fsSL https://x.dev/raw/skills/demo/SKILL.md -o ~/.claude/skills/demo/SKILL.md',
   );
   assert.equal(rawPath('skills', 's', { filename: 'SKILL.md', lang: 'markdown', text: '' }), 'raw/skills/s/SKILL.md');
+});
+
+test('after copying, the reader is told where that file goes', () => {
+  const skill = selectPayload({ category: 'skills', slug: 'demo', body: skillBody })!;
+  assert.match(nextStep(skill).ko, /^~\/\.claude\/skills\/demo\/SKILL\.md /);
+  const prompt = selectPayload({ category: 'prompts', slug: 'p', body: '```text\nhi\n```' })!;
+  assert.match(nextStep(prompt).ko, /채팅창/);
+  assert.match(nextStep(prompt, { pasteInto: 'coding-agent' }).ko, /코딩 에이전트/);
+});
+
+test('a skill that needs other files is not described as ready to save', () => {
+  const payload = { filename: 'SKILL.md', lang: 'markdown', skillName: 'demo', text: '[t](tests.md) [m](../../references/m.md)\n' };
+  for (const [folder, wanted] of [['install', /설치 명령/], ['source', /원본 저장소/], [null, /들어 있지 않습니다/]] as const) {
+    const { en, ko } = nextStep(payload, { folder });
+    assert.match(ko, /다른 파일 2개도 필요합니다/);
+    assert.match(ko, wanted);
+    assert.match(en, /also needs 2 other files/);
+    assert.doesNotMatch(en + ko, /Save it|저장하세요/);
+  }
+});
+
+test('only commands that fetch the whole folder are offered for missing files', () => {
+  const from = (install: string, source: string | null = 'https://x.dev') => folderFrom(parseInstall(install), source);
+  assert.equal(from('npx skills add https://github.com/a/b --skill tdd'), 'install');
+  assert.equal(from('git clone https://github.com/a/b ~/.claude/skills/b'), 'install');
+  assert.equal(from('npx shadcn@latest add @canvas-ui/liquid-react'), 'source');
+  assert.equal(from('npx skills@latest add ./prompter'), 'source');
+  assert.equal(from('폴더를 복사', null), null);
+});
+
+const companions = (text: string) => companionFiles({ filename: 'SKILL.md', lang: 'markdown', skillName: 'my-skill', text });
+
+test('files run by an interpreter or linked from a parent folder count as companions', () => {
+  const text = 'bash scripts/gen.sh x\n[a](../../references/a.md) `templates/<preset>.json` docs/agents/x.md';
+  assert.deepEqual(companions(text), { paths: ['scripts/gen.sh', 'references/a.md', 'templates/<preset>.json'], count: null });
+  assert.deepEqual(companions('copy from `templates/<preset>.json`'), { paths: ['templates/<preset>.json'], count: null });
+});
+
+test('a linked folder, a module or a script in the skill folder is a companion too', () => {
+  assert.deepEqual(companions('see [`references/map/`](references/map/)'), { paths: ['references/map/'], count: null });
+  assert.deepEqual(companions('python -m scripts.report out'), { paths: ['scripts/'], count: null });
+  assert.deepEqual(companions('python <skill-path>/viewer/page.py'), { paths: ['viewer/page.py'], count: 1 });
+  assert.deepEqual(companions('./my-skill/install.sh ~/app'), { paths: ['install.sh'], count: null });
+  // A named file settles its folder.
+  assert.deepEqual(companions('`scripts/a.py` python3 -m scripts.a'), { paths: ['scripts/a.py'], count: 1 });
+  // The reader's own files, the skill itself and Python's modules are not missing.
+  for (const own of ['`./assets/`', '`docs/agents/x.md`', './other/install.sh', '<skill-path>/SKILL.md', '<skill-name>-workspace/a.json', 'python3 -m venv .venv', '[t](link)']) {
+    assert.deepEqual(companions(own), { paths: [], count: 0 }, own);
+  }
+});
+
+test('the copy message gives no file count when the skill does not settle it', () => {
+  const { en, ko } = nextStep({ filename: 'SKILL.md', lang: 'markdown', skillName: 'demo', text: '[m](references/map/)' }, { folder: 'source' });
+  assert.equal(ko, '이 스킬에는 다른 파일도 필요합니다. 원본 저장소에서 폴더 전체를 받으세요.');
+  assert.match(en, /^This skill also needs other files\. /);
+});
+
+test('a code block names its place only when the entry supports it', () => {
+  const place = (body: string) => codePlace(parseFences(body)[0])?.en ?? null;
+  const mcp = '```json\n{ "mcpServers": {} }\n```';
+  assert.equal(place(mcp), 'Add to .mcp.json or ~/.claude.json (Claude Code)');
+  assert.equal(place(`## Claude Desktop (\`claude_desktop_config.json\`)\n\n${mcp}`), 'Add to claude_desktop_config.json');
+  assert.equal(place(`## Old (\`a.json\`)\n\n## New\n\n${mcp}`), 'Add to .mcp.json or ~/.claude.json (Claude Code)');
+  assert.equal(place('```bash\n# install\nbrew install x\n```'), 'Run in a terminal');
+  assert.equal(place('```bash\n# in Claude\n/plugin install x\n```'), 'Type in your coding agent');
+  assert.equal(place('4. **`.husky/pre-commit` 작성** — 셔뱅 불필요\n```sh\nnpx lint-staged\n```'), 'Save in .husky/pre-commit');
+  assert.equal(place('```bash\n# shared\nBASE_URL="x"\n```'), null);
+  assert.equal(place('```json\n{ "plugin": [] }\n```'), null);
 });

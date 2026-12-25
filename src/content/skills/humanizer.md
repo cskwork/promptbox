@@ -19,6 +19,8 @@ mirror_of: https://raw.githubusercontent.com/blader/humanizer/9862685f575c65a824
 반복되는 결론과 과장된 표현을 줄이고, 글의 목적과 독자에 맞게 문장을 다시 씁니다.
 기술 문서는 중립적이고 명확하게 유지합니다.
 
+ChatGPT 같은 채팅창에서 글을 다듬으려면 스킬 대신 [글 자연스럽게 다듬기](../../prompts/polish-writing/) 프롬프트를 쓰세요.
+
 ## 기본 적용과 주의점
 
 개인 기본 글쓰기 스킬은 Humanizer입니다. `cskwork/agent-skills`의 기본 설치 목록에 포함하며,

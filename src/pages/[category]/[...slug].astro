@@ -8,7 +8,7 @@ import FilePanel from '~/components/FilePanel.astro';
 import InstallPanel from '~/components/InstallPanel.astro';
 import { CATEGORY_META } from '~/content/config';
 import { allItems, listedItems, type CatalogItem } from '~/lib/catalog';
-import { parseFences } from '~/lib/payload';
+import { codePlace, parseFences } from '~/lib/payload';
 
 export async function getStaticPaths() {
   return (await allItems()).map((item) => ({
@@ -18,7 +18,7 @@ export async function getStaticPaths() {
 }
 
 const { item } = Astro.props as { item: CatalogItem };
-const { entry, category, slug, payload, payloadHref, title, titleEn } = item;
+const { entry, category, slug, payload, title, titleEn } = item;
 const { Content } = await entry.render();
 const meta = CATEGORY_META[category];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -34,7 +34,9 @@ const EnglishNotes = translation ? (await translation.render()).Content : null;
 // translation the English view still shows every block except the main file.
 const codeBlocks = EnglishNotes
   ? []
-  : parseFences(entry.body).filter((fence) => `${fence.text}\n` !== payload?.text && fence.text.trim());
+  : parseFences(entry.body)
+      .filter((fence) => `${fence.text}\n` !== payload?.text && fence.text.trim())
+      .map((fence) => ({ ...fence, place: codePlace(fence) }));
 const hasKoreanComments = codeBlocks.some((fence) => /[가-힣]/.test(fence.text));
 const KNOWN_LANGS = ['bash', 'json', 'yaml', 'toml', 'ts', 'html', 'markdown', 'powershell', 'text'] as const;
 const codeLang = (lang: string) => KNOWN_LANGS.find((known) => known === lang) ?? 'text';
@@ -97,7 +99,7 @@ const rows: Row[] = [
 
     <div class="entry-layout">
       <div class="entry-main">
-        {payload && payloadHref && <FilePanel payload={payload} href={payloadHref} source={item.source} />}
+        {payload && <FilePanel item={item} />}
         <InstallPanel item={item} />
 
         {EnglishNotes ? (
@@ -108,7 +110,12 @@ const rows: Row[] = [
               <section data-lang="en" class="entry-section entry-code" aria-labelledby="code-heading">
                 <h2 id="code-heading" class="entry-heading">Commands and examples</h2>
                 {hasKoreanComments && <p class="text-[0.9375rem] text-ink-600 dark:text-ink-300">Some comments inside the blocks are in Korean.</p>}
-                {codeBlocks.map((fence) => <Code code={fence.text} lang={codeLang(fence.lang)} theme="github-dark-dimmed" wrap />)}
+                {codeBlocks.map((fence) => (
+                  <>
+                    {fence.place && <p class="code-place">{fence.place.en}</p>}
+                    <Code code={fence.text} lang={codeLang(fence.lang)} theme="github-dark-dimmed" wrap />
+                  </>
+                ))}
               </section>
             )}
             <section data-lang="en" class="entry-section" aria-labelledby="notes-heading">
