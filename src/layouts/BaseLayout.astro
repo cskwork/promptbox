@@ -50,7 +50,8 @@ const fontFaceCss = `@font-face{font-family:'Geist Variable';font-style:normal;f
           language = localStorage.getItem('pc-language');
           scheme = localStorage.getItem('color-scheme') || localStorage.getItem('pc-theme');
         } catch { /* Preferences are optional when storage is unavailable. */ }
-        if (language === 'ko') root.lang = 'ko';
+        // Until the reader chooses, follow the browser.
+        if (language ? language === 'ko' : /^ko\b/i.test(navigator.language)) root.lang = 'ko';
         const meta = document.querySelector('meta[name="color-scheme"]');
         if (meta && (scheme === 'light' || scheme === 'dark')) {
           meta.setAttribute('content', scheme);

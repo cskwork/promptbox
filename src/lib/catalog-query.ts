@@ -1,12 +1,14 @@
 /** Catalogue search rules: matching, ranking and the shareable URL form. No DOM. */
 
+import { sameMeaning, splitCompound } from './search-terms.ts';
+
 export interface CatalogRecord {
   id: string;
   category: string;
   /** Titles in every language plus the slug. */
   title: string;
   tags: string[];
-  /** Summaries in every language. */
+  /** Summaries in every language, the category name and what sets the entry off. */
   text: string;
 }
 
@@ -24,25 +26,47 @@ export function normalize(value: string): string {
   return value
     .normalize('NFC')
     .toLowerCase()
-    .replace(/[\s\-_/()#·,.:"'`]+/g, ' ')
+    .replace(/[\s\-_/()#·,.:;?!—–<>[\]"'`“”‘’]+/g, ' ')
     .trim();
 }
 
 export const isFiltered = (filter: CatalogFilter) =>
   Boolean(normalize(filter.query) || filter.category || filter.tag);
 
-function tokenScore(token: string, title: string, tags: string[], text: string): number {
+type Has = (text: string, term: string) => boolean;
+const anywhere: Has = (text, term) => text.includes(term);
+const fromWordStart: Has = (text, term) => ` ${text}`.includes(` ${term}`);
+
+function termScore(term: string, title: string, tags: string[], text: string, has: Has): number {
   const words = title.split(' ');
-  if (words[0] === token) return 60;
-  if (words.includes(token)) return 45;
-  if (tags.includes(token)) return 35;
-  if (words.some((word) => word.startsWith(token))) return 30;
-  if (title.includes(token)) return 20;
-  if (tags.some((tag) => tag.includes(token))) return 12;
-  return text.includes(token) ? 4 : 0;
+  if (words[0] === term) return 60;
+  if (words.includes(term)) return 45;
+  if (tags.includes(term)) return 35;
+  if (words.some((word) => word.startsWith(term))) return 30;
+  if (has(title, term)) return 20;
+  if (tags.some((tag) => has(tag, term))) return 12;
+  return has(text, term) ? 4 : 0;
 }
 
-/** 0 means no match. Every word of the query has to appear somewhere. */
+/** The reader's own word counts more than a translation of it. */
+const TRANSLATED = 0.7;
+
+function tokenScore(token: string, title: string, tags: string[], text: string): number {
+  const terms = sameMeaning(token);
+  if (!terms) return termScore(token, title, tags, text, anywhere);
+  return Math.max(
+    ...terms.map((term) => {
+      // What the reader typed may sit inside a word ("mail" in "gmail"); a translation may not.
+      const has = term !== token && /^[a-z]/.test(term) ? fromWordStart : anywhere;
+      return termScore(term, title, tags, text, has) * (term === token ? 1 : TRANSLATED);
+    }),
+  );
+}
+
+export const queryWords = (query: string) =>
+  normalize(query).split(' ').filter(Boolean).flatMap(splitCompound);
+
+/** 0 means no match. Every word of the query has to appear somewhere, in Korean or English. */
 export function score(record: CatalogRecord, query: string): number {
   const needle = normalize(query);
   if (!needle) return 1;
@@ -50,8 +74,14 @@ export function score(record: CatalogRecord, query: string): number {
   const tags = record.tags.map(normalize);
   const text = normalize(record.text);
 
-  let total = title.startsWith(needle) ? 40 : 0;
-  for (const token of needle.split(' ')) {
+  const tokens = queryWords(query);
+  const words = title.split(' ');
+  const means = (token: string, word: string) => token === word || Boolean(sameMeaning(token)?.includes(word));
+  const opensTitle =
+    title.startsWith(needle) || (tokens.length > 1 && tokens.every((token, i) => means(token, words[i])));
+  const isWholeTitle = words.every((word) => tokens.some((token) => means(token, word)));
+  let total = (opensTitle ? 40 : 0) + (isWholeTitle ? 10 : 0);
+  for (const token of tokens) {
     const points = tokenScore(token, title, tags, text);
     if (!points) return 0;
     total += points;

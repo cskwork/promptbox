@@ -27,7 +27,7 @@ test('words match in any order and hyphens equal spaces', () => {
 });
 
 test('Hangul typed as separate letters still matches', () => {
-  assert.deepEqual(ids({ query: '검토'.normalize('NFD') }), ['review']);
+  assert.deepEqual(ids({ query: '검토한다'.normalize('NFD') }), ['review']);
   assert.equal(normalize('검토'.normalize('NFD')), '검토');
 });
 
@@ -50,4 +50,24 @@ test('an unknown category or tag in a link is ignored', () => {
     category: '',
     tag: '',
   });
+});
+
+test('Korean and English words for the same thing find the same entries', () => {
+  assert.deepEqual(ids({ query: '코드 리뷰' })[0], 'review');
+  assert.deepEqual(new Set(ids({ query: '코드 리뷰' })), new Set(ids({ query: 'code review' })));
+  assert.deepEqual(ids({ query: '코드리뷰' }), ids({ query: '코드 리뷰' }));
+  assert.deepEqual(ids({ query: '테스트하기' }), ['tdd']);
+});
+
+test('a translated word does not match the middle of an unrelated word', () => {
+  const others = [record('news', 'tools', 'latest', [], 'the greatest contest')];
+  assert.deepEqual(search(others, { ...EMPTY_FILTER, query: '테스트' }), []);
+});
+
+test('the word the reader typed also matches inside a longer word', () => {
+  const others = [record('gws', 'tools', 'gws', [], 'Gmail and Drive'), record('auto', 'plugins', 'autoresearch', [])];
+  const typed = (query: string) => search(others, { ...EMPTY_FILTER, query }).map((r) => r.id);
+  assert.deepEqual(typed('mail'), ['gws']);
+  assert.deepEqual(typed('search'), ['auto']);
+  assert.deepEqual(typed('메일'), ['gws']);
 });

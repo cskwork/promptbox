@@ -9,6 +9,8 @@ interface Props {
   /** Full accessible name, for places where the visible label repeats. */
   ariaEn?: string;
   ariaKo?: string;
+  /** What to do next; shown with the copy confirmation. */
+  next?: { en: string; ko: string } | null;
   size?: 'sm' | 'md';
   variant?: 'primary' | 'ghost' | 'dark';
   class?: string;
@@ -21,6 +23,7 @@ const {
   labelKo = '복사',
   ariaEn,
   ariaKo,
+  next,
   size = 'sm',
   variant = 'primary',
   class: className = '',
@@ -32,6 +35,8 @@ const source = {
   ...(target && { command: '--copy', commandfor: target.replace(/^#/, '') }),
   'data-copy-text': text,
   'data-copy-url': url,
+  'data-next-en': next?.en,
+  'data-next-ko': next?.ko,
 } as Record<string, string | undefined>;
 ---
 <span class="pc-copy-wrap">

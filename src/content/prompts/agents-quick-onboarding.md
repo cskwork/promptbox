@@ -7,6 +7,7 @@ tags: [onboarding, pi, pi-setup, agents-md, system-prompt, glm-5.3-flash, multim
 source: https://github.com/cskwork/pi-setup-public
 author: cskwork
 order: 1
+paste_into: coding-agent
 use_case: "새 머신에서 pi 환경을 복원하거나, 현재 설정을 cskwork/pi-setup-public 정본과 다시 동기화할 때."
 use_case_en: "Restore pi on a new machine or resync an existing installation from the canonical cskwork/pi-setup-public repository."
 ---

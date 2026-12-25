@@ -2,18 +2,23 @@
 /** The payload as a readable file: preview, copy, download and what it leaves out. */
 import { Code } from 'astro:components';
 import CopyButton from '~/components/CopyButton.astro';
-import { companionFiles, type Payload } from '~/lib/payload';
+import { companionFiles, SKILL_HOMES, skillPath } from '~/lib/payload';
+import type { CatalogItem } from '~/lib/catalog';
 
-interface Props { payload: Payload; href: string; source: string | null }
-const { payload, href, source } = Astro.props;
+interface Props { item: CatalogItem }
+const { source, next, folder, entry } = Astro.props.item;
+const payload = Astro.props.item.payload!;
+const href = Astro.props.item.payloadHref!;
+const targetFile: string | undefined = entry.data.target_file;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const { filename, text } = payload;
 
 const isPrompt = payload.lang === 'text';
 const lines = text.split('\n').length - 1;
 const bytes = new TextEncoder().encode(text).length;
 const size = bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
-const companions = companionFiles(payload);
-const SHOWN = 6;
+const { paths: companions, count } = companionFiles(payload);
+const SHOWN = 3;
 ---
 <section id="file" class="file-panel" aria-labelledby="file-heading">
   <div class="file-bar">
@@ -24,7 +29,7 @@ const SHOWN = 6;
       </p>
     </div>
     <div class="file-actions">
-      <CopyButton target="pc-file-text" labelEn={isPrompt ? 'Copy prompt' : 'Copy file'} labelKo={isPrompt ? '프롬프트 복사' : '파일 복사'} size="md" class="btn-on-dark" />
+      <CopyButton target="pc-file-text" labelEn={isPrompt ? 'Copy prompt' : 'Copy file'} labelKo={isPrompt ? '프롬프트 복사' : '파일 복사'} next={next} size="md" class="btn-on-dark" />
       <a href={href} download={filename} class="btn btn-dark px-4 text-base">
         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v12m-5-5 5 5 5-5M5 21h14" />
@@ -34,6 +39,69 @@ const SHOWN = 6;
     </div>
   </div>
 
+  <div class="file-place">
+    {companions.length > 0 && (
+      <div class="file-note">
+        <svg class="mt-1 h-4 w-4 shrink-0 text-[#fbbf24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" /><path d="M12 8v4m0 4h.01" />
+        </svg>
+        <div class="min-w-0">
+          <p>
+            <span data-lang="en">
+              This skill also needs {count ? `${count} ` : ''}other {count === 1 ? 'file' : 'files'}, which a copy or download does not include.
+              {folder === 'install' ? <>Get the whole folder with the <a href="#install-heading">install command</a>.</>
+                : folder === 'source' ? <>Get the whole folder from the <a href={source}>original source</a>.</>
+                : 'This item does not include them.'}
+            </span>
+            <span data-lang="ko">
+              이 스킬에는 다른 파일{count ? ` ${count}개` : ''}도 필요합니다. 복사하거나 내려받은 파일에는 들어 있지 않습니다.
+              {folder === 'install' ? <><a href="#install-heading">설치 명령</a>으로 폴더 전체를 받으세요.</>
+                : folder === 'source' ? <><a href={source}>원본 저장소</a>에서 폴더 전체를 받으세요.</>
+                : '이 항목에도 들어 있지 않습니다.'}
+            </span>
+          </p>
+          <p class="mt-1 break-words font-mono text-sm text-ink-300">
+            {companions.slice(0, SHOWN).join(', ')}{companions.length > SHOWN && <><span data-lang="en">, and {companions.length - SHOWN} more</span><span data-lang="ko"> 외 {companions.length - SHOWN}개</span></>}
+          </p>
+        </div>
+      </div>
+    )}
+    {payload.skillName ? (
+      <>
+        <dl>
+          {SKILL_HOMES.map(({ agent, dir }) => (
+            <div>
+              {companions.length > 0 ? (
+                <><dt><span data-lang="en">Folder for {agent}</span><span data-lang="ko">{agent} 폴더 위치</span></dt>
+                <dd class="font-mono">{dir}/{payload.skillName}/</dd></>
+              ) : (
+                <><dt><span data-lang="en">Save for {agent}</span><span data-lang="ko">{agent} 저장 위치</span></dt>
+                <dd class="font-mono">{skillPath(dir, payload.skillName!)}</dd></>
+              )}
+            </div>
+          ))}
+        </dl>
+        <p>
+          <span data-lang="en">This file is for coding agents. For something to paste into ChatGPT or another AI chat, <a href={`${base}/?category=prompts#prompts`}>see the prompts</a>.</span>
+          <span data-lang="ko">코딩 에이전트가 읽는 파일입니다. ChatGPT 같은 채팅창에 붙여 넣을 글은 <a href={`${base}/?category=prompts#prompts`}>프롬프트 목록</a>에 있습니다.</span>
+        </p>
+      </>
+    ) : isPrompt ? (
+      <p>
+        {entry.data.paste_into === 'coding-agent' ? (
+          <><span data-lang="en">Paste it into a coding agent that can run commands, such as Claude Code or Codex.</span><span data-lang="ko">Claude Code나 Codex처럼 명령을 실행할 수 있는 코딩 에이전트에 붙여 넣으세요.</span></>
+        ) : (
+          <><span data-lang="en">Copy it, then paste it into ChatGPT, Claude, Gemini, or any other AI chat.</span><span data-lang="ko">복사한 다음 ChatGPT, Claude, Gemini 같은 AI 채팅창에 붙여 넣으세요.</span></>
+        )}
+      </p>
+    ) : targetFile && (
+      <dl><div>
+        <dt><span data-lang="en">Save to</span><span data-lang="ko">저장 위치</span></dt>
+        <dd class="font-mono">{targetFile}</dd>
+      </div></dl>
+    )}
+  </div>
+
   <div id="pc-file-preview" class="file-preview">
     <Code code={text} lang={payload.lang as 'markdown'} theme="github-dark-dimmed" wrap id="pc-file-text" data-final-newline />
   </div>
@@ -41,27 +109,4 @@ const SHOWN = 6;
     <span class="when-collapsed"><span data-lang="en">Show all {lines} lines</span><span data-lang="ko">{lines}줄 모두 보기</span></span>
     <span class="when-expanded"><span data-lang="en">Show less</span><span data-lang="ko">접기</span></span>
   </button>
-
-  {companions.length > 0 && (
-    <div class="file-note">
-      <svg class="mt-1 h-4 w-4 shrink-0 text-[#fbbf24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="10" /><path d="M12 8v4m0 4h.01" />
-      </svg>
-      <div class="min-w-0">
-        <p>
-          <span data-lang="en">
-            This file points to {companions.length} other {companions.length === 1 ? 'file' : 'files'} that a copy does not include.
-            {source ? 'Take the full folder from the source if you need them.' : 'Install the full package if you need them.'}
-          </span>
-          <span data-lang="ko">
-            이 파일은 다른 파일 {companions.length}개를 참조합니다. 복사할 때는 함께 담기지 않습니다.
-            {source ? '필요하면 원본 저장소에서 폴더 전체를 받으세요.' : '필요하면 전체 패키지를 설치하세요.'}
-          </span>
-        </p>
-        <p class="mt-1 break-words font-mono text-sm text-ink-300">
-          {companions.slice(0, SHOWN).join(', ')}{companions.length > SHOWN && <><span data-lang="en">, and {companions.length - SHOWN} more</span><span data-lang="ko"> 외 {companions.length - SHOWN}개</span></>}
-        </p>
-      </div>
-    </div>
-  )}
 </section>

@@ -3,13 +3,10 @@ title: clone-personalize
 summary: 남이 만든 AI 앱(GitHub 주소나 웹사이트)을 내 컴퓨터로 가져와, 돈 내야 하는 AI 호출을 내가 이미 쓰는 도구(Claude Code, Codex, Gemini)로 바꿔서 API 키 없이 돌려준다.
 summary_en: Pull any AI app onto your machine and rewire its paid API calls to the CLI tools you already pay for, so it runs with no API keys.
 tags: [skill, claude-code, codex, gemini, oauth, personalize]
-source: https://github.com/cskwork/clone-personalize
 author: cskwork
-license: 원본 레포 참조
 order: 10
 hidden: true
 trigger: "clone X and make it use my CLIs / personalize this AI app / OAuth-replace this app / GitHub URL + CLI substitution"
-install: "git clone https://github.com/cskwork/clone-personalize ~/.claude/skills/clone-personalize"
 ---
 
 ## 핵심 아이디어

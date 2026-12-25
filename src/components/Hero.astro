@@ -1,44 +1,61 @@
 ---
+import CategoryIcon from '~/components/CategoryIcon.astro';
+
 interface Props {
-  total: number;
-  categoryCount: number;
+  agentItems: number;
 }
-const { total, categoryCount } = Astro.props;
+const { agentItems } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// The two readers of this page need different things, and only one of them works on a phone.
+const starts = [
+  {
+    href: `${base}/?category=prompts#prompts`,
+    category: 'prompts',
+    icon: 'prompt',
+    en: ['Paste into an AI chat', 'Prompts for writing and transcripts in ChatGPT, Claude, and others'],
+    ko: ['AI 채팅창에 붙여 쓰기', 'ChatGPT 등에서 글쓰기와 녹취록 정리에 쓰는 프롬프트'],
+  },
+  {
+    href: '#skills',
+    category: 'skills',
+    icon: 'skill',
+    en: ['Add to a coding agent', `${agentItems} skills and tools for Claude Code, Codex, and others`],
+    ko: ['코딩 에이전트에 추가하기', `Claude Code 등에 쓰는 스킬·도구 ${agentItems}개`],
+  },
+];
 ---
 <section class="home-intro">
-  <p class="sr-only">
-    <span data-lang="en">Three steps: browse, copy, and paste into your agent.</span>
-    <span data-lang="ko">사용 3단계: 카테고리에서 고르고, 원문을 복사하고, 에이전트에 붙여넣습니다.</span>
-  </p>
   <div>
     <h1 class="text-balance text-[clamp(1.875rem,1.25rem+2.2vw,2.75rem)] font-bold leading-[1.14] tracking-[-0.025em] text-ink-900 dark:text-ink-50">
-      <span data-lang="en">Proven agent tools,<br /><span class="text-accent-700 dark:text-accent-400">one copy</span> away.</span>
-      <span data-lang="ko">검증된 에이전트 도구를<br /><span class="text-accent-700 dark:text-accent-400">복사 한 번</span>으로 바로.</span>
+      <span data-lang="en">AI prompts and agent tools,<br /><span class="text-accent-700 dark:text-accent-400">one copy</span> away.</span>
+      <span data-lang="ko">AI 프롬프트와 에이전트 도구를<br /><span class="text-accent-700 dark:text-accent-400">복사 한 번</span>으로 바로.</span>
     </h1>
-    <p class="mt-4 max-w-[65ch] text-pretty text-[1.0625rem] leading-[1.6] text-ink-600 dark:text-ink-300">
-      <span data-lang="en">Prompts, skills, hooks, and configs for Claude Code, Codex, Gemini CLI, and other AI coding agents, curated in one place.
-      Browse without installing anything, then <strong class="font-semibold text-ink-900 dark:text-ink-50">copy the exact file</strong> your agent reads.</span>
-      <span data-lang="ko">Claude Code · Codex · Gemini CLI 등 AI 코딩 에이전트에 바로 붙여 넣는 프롬프트·스킬·훅·설정을 한곳에 모았습니다.
-      설치 없이 둘러보고, 마음에 드는 항목의 <strong class="font-semibold text-ink-900 dark:text-ink-50">원문을 복사</strong>해 그대로 쓰세요.</span>
+    <p class="mt-4 max-w-[60ch] text-pretty text-[1.0625rem] leading-[1.6] text-ink-600 dark:text-ink-300">
+      <span data-lang="en">Read the original, copy it, and use it as is. No sign-up.</span>
+      <span data-lang="ko">원문을 먼저 읽어 보고 그대로 복사해 쓰세요. 가입은 필요 없습니다.</span>
     </p>
 
-    <div class="mt-5 flex flex-wrap items-center gap-3">
-      <a href="#catalog" class="btn btn-primary px-5 py-3 text-base">
-        <span data-lang="en">Browse catalog</span><span data-lang="ko">카탈로그 둘러보기</span>
-        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="5" y1="12" x2="19" y2="12" />
-          <polyline points="12 5 19 12 12 19" />
-        </svg>
-      </a>
-      <a href="#how-it-works" class="btn btn-ghost min-h-12 px-5 py-3 text-base">
-        <span data-lang="en">How it works</span><span data-lang="ko">어떻게 쓰나요?</span>
-      </a>
-    </div>
+    <ul class="start-choices">
+      {starts.map(({ href, category, icon, en, ko }) => (
+        <li>
+          <a href={href} class={`start-choice cat-${category}`}>
+            <span class="cat-tile h-10 w-10 shrink-0"><CategoryIcon icon={icon} class="h-5 w-5" /></span>
+            <span class="min-w-0">
+              <span class="start-choice-title"><span data-lang="en">{en[0]}</span><span data-lang="ko">{ko[0]}</span></span>
+              <span class="start-choice-text"><span data-lang="en">{en[1]}</span><span data-lang="ko">{ko[1]}</span></span>
+            </span>
+            <svg class="start-choice-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ul>
 
-    <p class="mt-4 text-[0.9375rem] tabular-nums text-ink-600 dark:text-ink-300">
-      <span data-lang="en">{total} items · {categoryCount} categories · mostly open source</span>
-      <span data-lang="ko">{total}개 항목 · {categoryCount}개 카테고리 · 대부분 오픈소스</span>
-    </p>
+    <a href="#how-it-works" class="mt-2 inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-accent-700 underline decoration-accent-600/40 underline-offset-4 hover:decoration-accent-600 dark:text-accent-400">
+      <span data-lang="en">Not sure which one? See how each kind is used</span><span data-lang="ko">무엇을 골라야 할지 모르겠다면 쓰는 방법 보기</span>
+    </a>
   </div>
 
   <!-- Terminal demo: the browse → copy → paste flow (brand memory moment) -->
@@ -51,11 +68,11 @@ const { total, categoryCount } = Astro.props;
     </div>
     <div class="space-y-2.5 p-4 text-sm">
       <p class="text-ink-400"><span data-lang="en"># 1 · choose a tool</span><span data-lang="ko"># 1 · 카테고리에서 도구를 고르고</span></p>
-      <p class="break-all"><span class="text-accent-400">$</span> open promptbox/skills/<span class="text-ink-50">tdd</span></p>
+      <p class="break-all"><span class="text-accent-400">$</span> open promptbox/skills/<span class="text-ink-50">humanizer</span></p>
       <p class="text-ink-400"><span data-lang="en"># 2 · copy SKILL.md</span><span data-lang="ko"># 2 · SKILL.md를 복사한 뒤</span></p>
-      <p class="break-all"><span class="text-accent-400">$</span> pbpaste &gt; ~/.claude/skills/tdd/<span class="text-ink-50">SKILL.md</span></p>
+      <p class="break-all"><span class="text-accent-400">$</span> pbpaste &gt; ~/.claude/skills/humanizer/<span class="text-ink-50">SKILL.md</span></p>
       <p class="text-ink-400"><span data-lang="en"># 3 · use it in your agent</span><span data-lang="ko"># 3 · 에이전트에서 바로 호출</span></p>
-      <p><span class="text-accent-400">&gt;</span> /tdd <span class="caret"></span></p>
+      <p><span class="text-accent-400">&gt;</span> /humanizer <span class="caret"></span></p>
     </div>
   </div>
 </section>

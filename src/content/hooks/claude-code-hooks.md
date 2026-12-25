@@ -4,16 +4,17 @@ title_en: claude-code-hooks collection
 summary: AI 코딩 도구의 명령을 실행 직전에 가로채 위험을 막거나 보완해 주는 개인용 훅 4종 묶음 - ssh 직접 접속 차단, 빌드 전 MyBatis XML 검사, 웹 검색에 올해 연도 자동 추가, 코드 검색 전 그래프 힌트까지 한 번에.
 summary_en: Four hooks that bar direct SSH, validate MyBatis XML before builds, keep web searches current, and nudge graph-aware code search.
 tags: [hook, claude-code, pretooluse, ssh-guard, mybatis, websearch]
-source: https://github.com/cskwork/claude-code-hooks
 author: cskwork
 license: MIT
 order: 10
+hidden: true
 event: PreToolUse
 matcher: "Bash · WebSearch"
 scope: both
 deps: [bash, python3, xmllint]
-install: "git clone https://github.com/cskwork/claude-code-hooks ~/code/claude-code-hooks && ln -sf ~/code/claude-code-hooks/hooks/*.sh .claude/hooks/"
 ---
+
+> 원본 저장소가 비공개로 바뀌어 지금은 스크립트를 내려받을 수 없습니다. 아래 내용은 참고용 기록입니다.
 
 ## 한 줄
 
@@ -32,9 +33,9 @@ Claude Code가 명령을 실행하기 직전·직후에 끼어들어 위험한 �
 
 ## 설치 (요약)
 
-```bash
-git clone https://github.com/cskwork/claude-code-hooks ~/code/claude-code-hooks
+스크립트 폴더(`~/code/claude-code-hooks`)를 이미 가지고 있을 때 프로젝트에 연결하는 명령입니다.
 
+```bash
 # 프로젝트 적용
 mkdir -p .claude/hooks
 ln -sf ~/code/claude-code-hooks/hooks/validate-mybatis-xml.sh .claude/hooks/

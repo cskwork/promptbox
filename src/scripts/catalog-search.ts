@@ -6,10 +6,12 @@ import {
   filterToSearch,
   isFiltered,
   normalize,
+  queryWords,
   search,
   type CatalogFilter,
   type CatalogRecord,
 } from '../lib/catalog-query';
+import { SUGGESTED_SEARCHES } from '../lib/search-terms';
 
 const isKorean = () => document.documentElement.lang === 'ko';
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
@@ -129,7 +131,6 @@ function initCatalog(
   const categories = groups.map((group) => group.id);
   const tags = [...new Set(records.flatMap((record) => record.tags))];
   const clearButton = byId('pc-clear-filters');
-  const widenButton = byId('pc-search-all');
   let filter: CatalogFilter = EMPTY_FILTER;
   let announceTimer: number | undefined;
 
@@ -181,8 +182,59 @@ function initCatalog(
     tagSelect.value = filter.tag;
     if (clearButton) clearButton.hidden = !isFiltered(filter);
     byId('pc-catalog-empty')!.hidden = matches > 0;
-    if (widenButton) widenButton.hidden = matches > 0 || everywhere.length === 0;
+    if (!matches) explainEmpty();
   }
+
+  /** Say why nothing is listed and offer only searches that do have results. */
+  function explainEmpty() {
+    const korean = isKorean();
+    const query = filter.query.trim();
+    const countFor = (next: Partial<CatalogFilter>) => search(records, { ...EMPTY_FILTER, ...next }).length;
+    const label = groups.find((group) => group.id === filter.category)?.dataset[korean ? 'labelKo' : 'labelEn'];
+    const elsewhere = countFor({ query });
+    const words = [...new Set(queryWords(query))];
+
+    let hint = '';
+    let offers: { text: string; next: CatalogFilter }[] = [];
+    if (elsewhere) {
+      hint = korean ? `전체에서 찾으면 ${elsewhere}개가 있습니다.` : `There ${elsewhere === 1 ? 'is 1 match' : `are ${elsewhere} matches`} in the whole catalog.`;
+      offers = [{ text: korean ? `전체에서 ${elsewhere}개 보기` : `Show ${elsewhere} in all categories`, next: { ...EMPTY_FILTER, query } }];
+    } else if (words.length > 1) {
+      offers = words
+        .map((word) => ({ word, count: countFor({ query: word }) }))
+        .filter(({ count }) => count > 0)
+        .map(({ word, count }) => ({ text: `${word} ${count}`, next: { ...EMPTY_FILTER, query: word } }));
+      hint = offers.length ? (korean ? '한 단어씩 찾으면 이만큼 나옵니다.' : 'These words match on their own.') : '';
+    }
+    if (!offers.length) {
+      hint = korean ? '다른 말로 바꿔 보세요. 이런 말로 찾을 수 있습니다.' : 'Try another word. These have results.';
+      offers = SUGGESTED_SEARCHES.map(({ en, ko }) => ({ text: korean ? ko : en, next: { ...EMPTY_FILTER, query: korean ? ko : en } }));
+    }
+
+    const subject = query ? (korean ? `‘${query}’에 맞는 항목이` : `for “${query}”`) : (korean ? '맞는 항목이' : 'with this tag');
+    byId('pc-empty-title')!.textContent = korean
+      ? `${label ? `${label}에는 ` : ''}${subject} 없습니다`
+      : `Nothing ${label ? `in ${label} ` : ''}${subject}`;
+    byId('pc-empty-hint')!.textContent = hint;
+    byId('pc-empty-actions')!.replaceChildren(
+      ...offers.map(({ text, next }) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-ghost px-4 text-base';
+        button.textContent = text;
+        button.addEventListener('click', () => focusBest(apply(next, 'push')));
+        return button;
+      }),
+    );
+  }
+
+  const cardLink = (id: string) => cards.get(id)?.querySelector<HTMLAnchorElement>('a.card-link');
+  const focusBest = ([best]: CatalogRecord[]) => {
+    if (!best) return;
+    cardLink(best.id)?.focus({ preventScroll: true });
+    // The link is the top of the card; its copy button at the bottom has to be in view too.
+    cards.get(best.id)?.scrollIntoView({ block: 'nearest' });
+  };
 
   function apply(next: CatalogFilter, history: 'push' | 'replace' | 'none', announceNow = true) {
     filter = next;
@@ -211,17 +263,19 @@ function initCatalog(
   });
   input.form?.addEventListener('submit', (event) => {
     event.preventDefault();
-    const [best] = apply({ ...filter, query: input.value }, 'replace');
+    const results = apply({ ...filter, query: input.value }, 'replace');
     if (!normalize(filter.query)) return;
-    if (best) cards.get(best.id)?.querySelector<HTMLAnchorElement>('a.card-link')?.focus();
-    else (widenButton?.hidden === false ? widenButton : byId('pc-clear-search'))?.focus();
+    if (results.length) focusBest(results);
+    else byId('pc-empty-actions')?.querySelector('button')?.focus();
   });
   tagSelect.addEventListener('change', () => apply({ ...filter, tag: tagSelect.value }, 'push'));
   chips.forEach((chip) =>
     chip.addEventListener('click', (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      apply({ ...filter, category: chip.dataset.categoryFilter! }, 'push');
+      const results = apply({ ...filter, category: chip.dataset.categoryFilter! }, 'push');
+      // Enter on a chip (detail 0) means "take me there"; a pointer is already free to move.
+      if (event.detail === 0) focusBest(results);
     }),
   );
   [clearButton, byId('pc-clear-search')].forEach((button) =>
@@ -230,24 +284,37 @@ function initCatalog(
       input.focus();
     }),
   );
-  widenButton?.addEventListener('click', () => {
-    apply({ ...filter, category: '' }, 'push');
-    input.focus();
-  });
 
   // Section links (#skills, #catalog) promise the whole section, so drop filters first.
   document.addEventListener('click', (event) => {
     const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
-    if (!link || event.defaultPrevented) return;
-    const { pathname, hash } = new URL(link.href);
+    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // Opened with the keyboard: remember the card so Back continues from it.
+    const card = link.matches('.card-link') && link.closest<HTMLElement>('[data-catalog-item]');
+    if (card && event.detail === 0) window.history.replaceState({ card: card.dataset.catalogItem }, '');
+    const { pathname, hash, search: params, searchParams } = new URL(link.href);
     if (pathname !== location.pathname) return;
+    if (params) {
+      event.preventDefault();
+      const results = apply(filterFromParams(searchParams, categories, tags), 'push');
+      byId(hash.slice(1))?.scrollIntoView();
+      if (event.detail === 0) focusBest(results);
+      return;
+    }
     if (hash === '#catalog' || categories.includes(hash.slice(1))) apply(EMPTY_FILTER, 'replace');
   });
 
   const applyUrl = () => apply(filterFromParams(new URLSearchParams(location.search), categories, tags), 'none');
   window.addEventListener('popstate', applyUrl);
-  document.addEventListener('pc-language-change', () => announce(search(records, filter).length));
+  document.addEventListener('pc-language-change', () => {
+    const matches = search(records, filter).length;
+    announce(matches);
+    if (!matches) explainEmpty();
+  });
   applyUrl();
+  const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  const opened = window.history.state?.card;
+  if (opened && navigation?.type === 'back_forward') cardLink(opened)?.focus({ preventScroll: true });
 }
 
 export function initCatalogSearch() {
@@ -273,5 +340,7 @@ export function initCatalogSearch() {
     if ((event.target as Element | null)?.closest('input, textarea, select, [contenteditable="true"]')) return;
     event.preventDefault();
     inputs[0]?.focus();
+    // Typing starts a new search instead of adding to the last one.
+    inputs[0]?.select();
   });
 }

@@ -20,21 +20,22 @@ AI 코딩 에이전트용 프롬프트·스킬·플러그인·MCP 설정·CLI �
 
 ## 찾고 가져가기
 
-- **검색과 필터**: 검색어, 카테고리, 태그를 함께 쓸 수 있고 상태가 주소에 남는다. 예: `/?q=review&category=skills`, `/?tag=claude-code`
-- **카드에서 바로 복사**: 카드 버튼은 복사될 대상을 이름으로 보여 준다(`SKILL.md`, 프롬프트, 설치 명령).
+- **화면 언어**: 처음에는 브라우저 언어를 따르고, 오른쪽 위 버튼으로 바꾼 언어를 기억한다.
+- **검색과 필터**: 검색어, 카테고리, 태그를 함께 쓸 수 있고 상태가 주소에 남는다. `코드 리뷰`와 `code review`처럼 뜻이 같은 말은 같은 항목을 찾는다(`src/lib/search-terms.ts`). 예: `/?q=review&category=skills`, `/?tag=claude-code`
+- **카드에서 바로 복사**: 카드 버튼은 복사될 대상을 보여 준다(`SKILL.md 복사`, 프롬프트 복사, 설치 명령 복사). 복사하면 저장하거나 붙여 넣을 곳을 바로 알려 주고, 다른 파일도 필요한 스킬이면 폴더 전체를 받는 방법을 알려 준다.
 - **파일 주소**: 스킬·설정·프롬프트는 순수 파일로도 게시된다.
 
   ```bash
-  mkdir -p ~/.claude/skills/tdd && curl -fsSL https://cskwork.github.io/promptbox/raw/skills/tdd/SKILL.md -o ~/.claude/skills/tdd/SKILL.md
+  mkdir -p ~/.claude/skills/humanizer && curl -fsSL https://cskwork.github.io/promptbox/raw/skills/humanizer/SKILL.md -o ~/.claude/skills/humanizer/SKILL.md
   ```
 
-- **빠지는 파일 안내**: `SKILL.md`가 다른 파일을 참조하면 상세 페이지가 그 목록을 보여 준다.
+- **빠지는 파일 안내**: `SKILL.md`가 다른 파일을 참조하면 상세 페이지가 복사 버튼 바로 아래에 그 목록과 폴더 전체를 받는 방법을 보여 준다.
 
 ## 카테고리
 
 | 폴더 | 용도 | 예 |
 |---|---|---|
-| `prompts/` | 그대로 복사해 쓰는 프롬프트 템플릿 | agents-quick-onboarding |
+| `prompts/` | AI 채팅창이나 코딩 에이전트에 붙여 넣는 프롬프트 | blog-writing, agents-quick-onboarding |
 | `skills/` | Claude Code · Codex · Hermes용 `SKILL.md` | handoff, ssh-llm-connect |
 | `plugins/` | 여러 스킬·명령을 묶은 설치 단위 | autoresearch, superpowers |
 | `harnesses/` | 코딩 에이전트 자체 또는 실행 워크플로우 레이어 | oh-my-codex |
@@ -99,6 +100,7 @@ platforms: [macOS, Linux]          # harnesses/tools 전용
 target_file: "..."                 # configs 전용
 tools: [Claude Code]               # configs 전용
 use_case: "..."                    # prompts 전용
+paste_into: coding-agent           # prompts 전용: 명령을 실행하는 에이전트에 붙여 넣어야 할 때
 ---
 ```
 
@@ -135,6 +137,7 @@ src/
 ├── lib/
 │   ├── payload.ts               # 항목에서 복사할 파일을 고르는 규칙
 │   ├── catalog-query.ts         # 검색·순위·주소 규칙
+│   ├── search-terms.ts          # 뜻이 같은 한국어·영어 검색어
 │   ├── catalog.ts               # 콘텐츠 컬렉션 읽기
 │   └── remark-file-panel.ts     # 본문에서 파일 코드블록을 파일 패널 링크로 교체
 ├── scripts/                     # 브라우저 동작: 검색, 복사, 상세 페이지

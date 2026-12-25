@@ -77,6 +77,7 @@ Category-specific extra fields:
 ```yaml
 # prompts/
 use_case?: string
+paste_into?: 'chat' | 'coding-agent'   # default chat; coding-agent when the prompt has to run commands
 
 # skills/
 trigger?: string
@@ -117,6 +118,10 @@ install?: string         # primary install one-liner
 `title`, `summary`, `tags` are the practical minimum. Everything else is optional but
 improves discoverability and the detail page.
 
+Search covers titles, tags, summaries, `trigger`, `use_case` and the category name. Korean and English
+words for the same thing match each other through `src/lib/search-terms.ts`; add a pair there when a
+common word finds nothing.
+
 ## Body conventions
 
 The body holds curator notes plus fenced code. `src/lib/payload.ts` decides which single fence
@@ -128,6 +133,13 @@ is the **file** a reader copies, downloads, or fetches from `/raw/<category>/<sl
 - other categories have no file; cards copy `install` when it runs exactly as typed.
   A trailing `# comment` is shown as a note and never copied (stock zsh runs it as arguments). Values with
   `<placeholder>`, `/path/to/…`, `input.*` or an unentered `./folder` are shown without a copy button
+
+Other blocks get a label saying where they go (`codePlace` in the same file): shell blocks run in a terminal,
+a shell block under "`path` 작성" belongs in that file,
+and a JSON block names the config file written in backticks in the line or heading above it.
+
+A skill whose SKILL.md points to other files (`companionFiles`) is never described as ready to save: the copy
+message and the file panel say how many files are missing and where the whole folder comes from (`folderFrom`).
 
 "항목 전체 복사" still copies the whole `entry.body`. So:
 
